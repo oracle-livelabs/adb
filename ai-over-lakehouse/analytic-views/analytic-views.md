@@ -29,7 +29,9 @@ In this lab, you will:
 
 ### Prerequisites
 
-Complete Lab 4, including the saved descriptions and tags for LAB\_DIGITAL\_INTENT\_RAW\_T, LAB\_PRODUCTS\_RAW\_T, and LAB\_RETURNS\_RAW\_T. Keep the same Codex task and LiveLab MCP connection open. This lab does not repeat AI Enrichment or create an AI profile.
+Complete Lab 4 and save the descriptions for LAB\_DIGITAL\_INTENT\_RAW\_T,
+LAB\_PRODUCTS\_RAW\_T, and LAB\_RETURNS\_RAW\_T. Keep the same Codex task
+and LiveLab MCP connection open.
 
 ## Task 1: Ask the harder business question
 
@@ -69,17 +71,16 @@ Codex has reused the Data Studio metadata saved in Lab 4 and identified the gove
     - The Lab 3 boundary already applies. Do not paste it again.
     - Codex checks for suitable existing objects and chooses any needed names from the saved source definitions. Do not prescribe names from another run.
 
-                    <copy>
-               Go ahead: create or reuse and validate one Analytic View to answer:
-               Which product categories should we prioritize, balancing current customer interest with returns?
+    ~~~text
+    <copy>
+    Go ahead: create or reuse and validate one Analytic View to answer:
+    Which product categories should we prioritize, balancing current customer interest with returns?
 
-               Follow the established boundary. Use existing local tables and reviewed metadata.
+    Follow the established boundary. Use existing local tables and reviewed metadata. Reuse suitable dependencies and create only what is missing in PEAKGEAR_USER. Avoid repeated discovery and unnecessary rebuilds, but keep the required validation.
 
-               Reuse suitable dependencies and create only what is missing in PEAKGEAR_USER.
-               Avoid repeated discovery and unnecessary rebuilds, but keep the required validation.
-
-               Return a short summary of the AV and validation results.
-                    </copy>
+    Return a short summary of the AV and validation results.
+    </copy>
+    ~~~
 
 
 **Expected result:** Codex should:
@@ -134,7 +135,17 @@ interest with returns?
 * Returns = sum of returned units; and
 * Returns are quality context, not a return rate.
 
-![The final governed answer ranks categories using the common completed month, digital events, and returned units.](images/final-governed-answer.png)
+Use this checklist to review the answer in your reservation:
+
+| Look for | Verify |
+|---|---|
+| Source and period | The actual validated AV and the latest completed month shared by both sources. |
+| Category recommendations | Digital-event counts and returned units for the same month, with product drill-down. |
+| Attribution | Events without a product ID and any unknown-category totals reported separately. |
+| Totals | Both measures reconcile to the local sources from Lab 2 using the same filters. |
+
+The category order and values come from your reservation's snapshot. Compare
+them with the reconciliation from Task 3.
 
 ### Checkpoint
 
@@ -147,7 +158,7 @@ The same customer-interest concept progressed through three stages:
 | Stage | What Codex can do | Why |
 |---|---|---|
 | Raw sources | Refuse to invent the answer | Fields do not define the business question. |
-| Data Studio annotation | Answer a clearly defined event ranking with product labels | The metric, grain, time window, and product lookup are saved. |
+| Saved Data Studio descriptions | Answer a clearly defined event ranking with product labels | The metric, grain, time window, and product lookup are saved. |
 | One validated Analytic View | Make a governed cross-source recommendation with drill-down | Both measures share reviewed time, hierarchy, and aggregation semantics. |
 
 ## Learn More

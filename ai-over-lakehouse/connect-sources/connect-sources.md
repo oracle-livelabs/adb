@@ -35,9 +35,10 @@ LiveLabs provisioning has already created both credentials for PEAKGEAR\_USER in
 
 ## Task 2: Connect the Databricks Unity Catalog
 
-1. Open the catalog form. In **Catalog**, click **Add**, then choose **Iceberg catalog**.
+1. In the left navigation, expand **Data**, choose **Database**, then select
+    **Add > Iceberg Catalog**.
 
-    ![In Catalog, click Add and choose Iceberg catalog.](images/add-iceberg-catalog.png)
+    ![Data Studio Data > Database navigation with Add > Iceberg Catalog selected.](images/add-iceberg-catalog.png)
 
 2. Enter the public catalog settings from the table.
 
@@ -49,12 +50,15 @@ LiveLabs provisioning has already created both credentials for PEAKGEAR\_USER in
     | Iceberg catalog credentials | Select DBX\_PEAKGEAR\_OAUTH |
     | Bucket credentials | Select ADLS\_PEAKGEAR\_DATA |
 
-    ![Enter DBX\_UNITY\_PEAKGEAR, select Unity, paste the public endpoint, and select the provisioned catalog and bucket credentials.](images/mount-iceberg-catalog.png)
+    ![Add Iceberg Catalog form with default values. Use the settings in the table above.](images/mount-iceberg-catalog.png)
 
-3. Select credentials and add the catalog.
+3. Select the credentials, test the connection, and add the catalog.
     - Choose DBX\_PEAKGEAR\_OAUTH for **Iceberg catalog credentials**.
     - Choose ADLS\_PEAKGEAR\_DATA for **Bucket credentials**.
-    - Click **Add**.
+    - Click **Test** before clicking **Add**. Wait for **Catalog metadata access test passed. Object storage data access was not tested.** Task 3's sample queries verify data access.
+    - If Test fails, retain the error and ask the instructor. When it passes, click **Add**.
+
+    ![Catalog metadata test passed. Sample queries in Task 3 verify storage reads.](images/test-iceberg-catalog.png)
 
 
 4. Confirm the catalog mounted.
@@ -63,7 +67,9 @@ LiveLabs provisioning has already created both credentials for PEAKGEAR\_USER in
     - Use **Refresh** only if the catalog or tables are not visible yet.
 
 
-    ![The successful DBX\_UNITY\_PEAKGEAR mount exposes the two PeakGear Iceberg tables.](images/connected-iceberg-tables.png)
+    ![Data Studio shows a mounted catalog with two Iceberg tables. The screenshot uses an example catalog name.](images/connected-iceberg-tables.png)
+
+    Use DBX&#95;UNITY&#95;PEAKGEAR as the catalog name in this workshop.
 
 ### SQL reference (not part of the lab)
 
@@ -71,7 +77,7 @@ LiveLabs provisioning has already created both credentials for PEAKGEAR\_USER in
 
 For this optional path:
 
-1. Open SQL Worksheet in your assigned database as PEAKGEAR\_USER. The [SQL reference](../scripts/02-unity-sql-reference.sql) reuses Task 1's credentials; no values or placeholders are needed.
+1. Open SQL Worksheet in your assigned database as PEAKGEAR\_USER. The [SQL reference](../scripts/02-unity-sql-reference.sql) reuses Task 1's credentials. Run the block as provided.
 
 2. Run the block below and wait for the worksheet's completion message.
     - It checks the participant identity and both provisioned credentials.
@@ -127,12 +133,12 @@ For this optional path:
     </copy>
     ~~~
 
-3. Confirm the catalog in Catalog.
+3. Confirm the catalog in **Data > Database**.
     - Refresh **Locally Mounted Catalogs** if needed.
     - Confirm DBX\_UNITY\_PEAKGEAR contains **ICEBERG → Tables → PRODUCTS** and **DIGITAL\_CLICKSTREAM\_EVENTS**.
-    - Continue to Task 3 after a successful mount or an already-existing-catalog message. Its sample queries confirm read access.
+    - Continue after a successful mount or an already-existing-catalog message. The sample queries in Task 3 confirm read access.
 
-If a credential is missing or SQL reports an error, keep the exact message and ask the instructor. After a timeout, inspect **Catalog** before retrying; the mount may have completed. Do not drop or unmount objects to force a retry.
+If a credential is missing or SQL reports an error, keep the exact message and ask the instructor. After a timeout, inspect **Data > Database** before retrying. The mount may have completed. Do not drop or unmount objects to force a retry.
 
 ## Task 3: Prove the two live sources
 
@@ -173,9 +179,9 @@ If a credential is missing or SQL reports an error, keep the exact message and a
 
 5. Create the three participant-owned tables by running the blocks below in order, one at a time.
     - Wait for the worksheet to report completion before starting the next `CREATE TABLE AS SELECT`.
-    - If a table already exists, verify it in Catalog instead of recreating it.
-    - Do not replace a table after saving its annotations in Lab 4.
-    - If an older run left `*_RAW_V` views in the schema, leave them alone. This version uses the new `*_RAW_T` tables and requires fresh annotations in Lab 4.
+    - If a table already exists, verify it in Data Explorer instead of recreating it.
+    - Do not replace a table after saving its description in Lab 4.
+    - If an older run left `*_RAW_V` views in the schema, leave them alone. This version uses the new `*_RAW_T` tables and requires saved descriptions in Lab 4.
 
 
     ~~~sql

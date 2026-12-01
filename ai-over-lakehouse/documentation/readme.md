@@ -45,15 +45,14 @@ Details and includes two illustrative reservation screenshots; the database
 password is redacted. Values from the learner's own reservation are authoritative.
 
 Lab 4 is the only learner module that runs AI Enrichment. It reviews and saves
-the descriptions and tags for digital interactions, the product catalog, and
-operational returns. Lab 5 reuses those annotations to ask the harder business
+the descriptions for digital interactions, the product catalog, and
+operational returns. Lab 5 reuses those descriptions to ask the harder business
 question, identify the governed-model gap, create or reuse and validate one Analytic View,
 and obtain the final governed answer in one module. It does not repeat enrichment.
 
-Lab 4 retains useful AI-generated descriptions and tags. Learners correct only
+Lab 4 retains useful AI-generated descriptions. Learners correct only
 inaccurate or missing business rules, rather than replacing every field with
-prescribed wording. Verification checks saved meaning, not exact tag names or
-an exact annotation-row count.
+prescribed wording. Verification checks saved descriptions and their business meaning.
 
 Lab 3 Task 2 establishes the complete standing MCP boundary once, including
 the conditional model-building workflow: explicit SQL DDL through
