@@ -65,10 +65,10 @@ They then connect Codex through the
 Oracle Data Studio MCP server and ask a simple business question. Codex
 correctly refuses to invent a ranking from raw objects. Participants use Data
 Studio AI Enrichment to review and save the business meaning of the data, then
-repeat the same question and receive a better, annotation-backed answer.
+repeat the same question and receive an answer grounded in the saved descriptions.
 
 For the final cross-source question, Codex identifies that descriptions and
-tags alone are not a governed multidimensional model. Through MCP, Codex
+descriptions provide business context. A governed model adds reusable measures and hierarchies. Through MCP, Codex
 creates or reuses and validates one Analytic View with common time, product,
 category, and aggregation semantics through explicit SQL DDL in adp_run_query.
 The two facts are aggregated independently by product/month before combination,
@@ -114,7 +114,7 @@ The business question is:
   separate learner-built staging pipeline.
 * Uses Data Studio as the visual place to connect sources and review AI-assisted
   business metadata.
-* Persists reviewed descriptions and tags as native database annotations.
+* Saves reviewed table and column descriptions as database comments.
 * Uses Analytic Views to govern measures, hierarchies, grain, and drill-down.
 * Gives Codex task-oriented MCP access as PEAKGEAR_USER, not an administrator
   database account. Source credentials are stored in the database, not passed
@@ -215,7 +215,7 @@ This is the current hands-on boundary:
    using ADP_URL and the reservation's Database Password. No ADMIN login is
    needed.
 7. Ask a simple raw-data question and observe a controlled stop.
-8. Use Data Studio AI Enrichment to review and save descriptions and tags.
+8. Use Data Studio AI Enrichment to review and save descriptions.
 9. Repeat the same question and observe the improved answer.
 10. In Lab 5, ask a harder cross-source question and identify the governed-model gap.
 11. In the same lab and Codex task, paste the short authorized build request
@@ -269,8 +269,8 @@ After completing the workshop, participants can:
 | Total |  | 75 minutes |
 
 AI Enrichment is performed only in Lab 4, where participants review and save
-the descriptions and tags for all three raw tables. Lab 5 reuses those saved
-annotations for the harder question, identifies the model requirements, builds
+the descriptions for all three raw tables. Lab 5 reuses those saved
+descriptions for the harder question, identifies the model requirements, builds
 and validates one Analytic View, and answers the final question in one module.
 It does not repeat enrichment.
 
@@ -403,7 +403,7 @@ Completed:
 
 Still required before publication:
 
-* Data Studio Catalog screenshot after the reviewed annotations are saved.
+* Data Studio table Overview after the reviewed description is saved.
 * Codex screenshot explaining the governed-model gap.
 * Codex screenshot creating or reusing and validating one AV with both SUM measures.
 * Final end-to-end dry run in the target event environment.
@@ -413,7 +413,7 @@ Still required before publication:
 
 ## Known evidence boundaries
 
-* Data Studio descriptions and tags are annotations. They improve context but
+* Data Studio descriptions provide business context and
   do not themselves enforce joins, measures, hierarchies, or aggregation.
 * Analytic Views provide the governed multidimensional contract used in the
   final stage.

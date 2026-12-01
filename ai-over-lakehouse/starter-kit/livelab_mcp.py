@@ -48,15 +48,19 @@ CROSS JOIN month_boundary b
 LEFT JOIN peakgear_user.lab_products_raw_t p ON p.product_id = t.product_id
 ORDER BY t.digital_events DESC, t.product_id
 """
-_DIGITAL_CONTRACT_SQL = """
-SELECT object_name,
-       annotation_name,
-       annotation_value
-FROM user_annotations_usage
-WHERE object_name IN ('LAB_DIGITAL_INTENT_RAW_T', 'LAB_PRODUCTS_RAW_T')
-  AND column_name IS NULL
-  AND annotation_name IN ('DESCRIPTION', 'TAGS')
-ORDER BY object_name, annotation_name
+_DIGITAL_DESCRIPTIONS_SQL = """
+SELECT t.table_name AS object_name,
+       COALESCE(NULLIF(TRIM(t.comments), ''),
+                NULLIF(TRIM(a.annotation_value), '')) AS description
+FROM user_tab_comments t
+LEFT JOIN user_annotations_usage a
+  ON a.object_name = t.table_name
+ AND a.object_type = 'TABLE'
+ AND a.column_name IS NULL
+ AND a.annotation_name = 'DESCRIPTION'
+WHERE t.table_name IN ('LAB_DIGITAL_INTENT_RAW_T', 'LAB_PRODUCTS_RAW_T')
+  AND t.table_type = 'TABLE'
+ORDER BY t.table_name
 """
 _PRODUCT_KEY_CHECK_SQL = """
 SELECT product_id, COUNT(*) AS product_rows
@@ -388,30 +392,21 @@ def _run_read_only_statement(client,
     return statements
 
 
-def _saved_interest_contracts(client) -> dict[str, dict[str, str]]:
-    """Read table-level Data Studio contracts for events and product labels."""
-    response = client.Misc.run_query(_DIGITAL_CONTRACT_SQL)
-    payload = json.loads(response) if isinstance(response, str) else response
-    if isinstance(payload, list):
-        items = payload
-    elif isinstance(payload, dict):
-        items = payload.get("rows") or payload.get("items") or []
-    else:
-        items = []
-    contracts: dict[str, dict[str, str]] = {}
-    for item in items:
+def _saved_interest_descriptions(client) -> dict[str, str]:
+    """Read table comments, falling back to older DESCRIPTION annotations."""
+    rows = _payload_items(client.Misc.run_query(_DIGITAL_DESCRIPTIONS_SQL))
+    descriptions: dict[str, str] = {}
+    for item in rows:
         if isinstance(item, dict):
             object_name = item.get("OBJECT_NAME") or item.get("object_name")
-            name = item.get("ANNOTATION_NAME") or item.get("annotation_name")
-            value = item.get("ANNOTATION_VALUE") or item.get("annotation_value")
-        elif isinstance(item, (list, tuple)) and len(item) >= 3:
-            object_name, name, value = item[0], item[1], item[2]
+            value = item.get("DESCRIPTION") or item.get("description")
+        elif isinstance(item, (list, tuple)) and len(item) >= 2:
+            object_name, value = item[0], item[1]
         else:
             continue
-        if object_name is not None and name is not None:
-            contract = contracts.setdefault(str(object_name).upper(), {})
-            contract[str(name).upper()] = "" if value is None else str(value).strip()
-    return contracts
+        if object_name and isinstance(value, str) and value.strip():
+            descriptions[str(object_name).upper()] = value.strip()
+    return descriptions
 
 
 @mcp.tool()
@@ -467,8 +462,9 @@ def adp_get_top_digital_interest(ctx: Context = None) -> str:
     match the saved Data Studio description: each row is one digital event and
     "right now" is the latest available month that ended before the database's
     current calendar month. Events are aggregated before joining product
-    labels. Both tables require saved DESCRIPTION and
-    TAGS annotations; duplicate product keys stop the lookup. Unavailable
+    labels. Both tables require saved descriptions. Verify the reviewed metric,
+    period and join rules before calling this tool. Duplicate product keys stop
+    the lookup. Unavailable
     product names remain null rather than being invented. This simple label
     lookup does not replace the governed cross-source Analytic Views.
     """
@@ -497,13 +493,10 @@ def adp_get_top_digital_interest(ctx: Context = None) -> str:
                 "message": "Verify or create the local raw tables from Lab 2 before asking for this ranking.",
             })
 
-        contracts = _saved_interest_contracts(client)
-        missing_contracts = {}
-        for object_name in ("LAB_DIGITAL_INTENT_RAW_T", "LAB_PRODUCTS_RAW_T"):
-            contract = contracts.get(object_name, {})
-            missing = [name for name in ("DESCRIPTION", "TAGS") if not contract.get(name)]
-            if missing:
-                missing_contracts[object_name] = missing
+        descriptions = _saved_interest_descriptions(client)
+        missing_contracts = {
+            name: ["DESCRIPTION"] for name in sorted(required_tables - descriptions.keys())
+        }
         if missing_contracts:
             first_object = next(iter(missing_contracts))
             return json.dumps(
@@ -513,9 +506,8 @@ def adp_get_top_digital_interest(ctx: Context = None) -> str:
                     "missing_annotations": missing_contracts[first_object],
                     "missing_contracts": missing_contracts,
                     "message": (
-                        "Review and save Description and Tags for the digital "
-                        "and product tables in Data Studio AI Enrichment before "
-                        "asking for this ranking."
+                        "Review and save the missing table descriptions in Data Studio "
+                        "AI Enrichment before asking for this ranking."
                     ),
                 }
             )
@@ -543,7 +535,7 @@ def adp_get_top_digital_interest(ctx: Context = None) -> str:
                     "result_grain": "one row per PRODUCT_ID",
                 },
                 "rows": rows,
-                "contract_source": "Data Studio native DESCRIPTION and TAGS annotations",
+                "contract_source": "Data Studio table descriptions (comments or legacy DESCRIPTION annotations)",
                 "note": "Product names come from the reviewed product catalog. Null names are unknown; cross-source category and returns recommendations still require governed Analytic Views.",
             },
             default=str,
