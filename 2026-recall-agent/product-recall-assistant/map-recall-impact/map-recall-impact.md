@@ -2,13 +2,17 @@
 
 ## Introduction
 
-Kevin now asks, “Where do we need to support returns, and who should respond?” A list of 120 stores is not a field plan. He needs each affected location connected to a response center before store teams start calling for help.
+Kevin now asks, “Where do we need to support returns, and who should respond?” A list of 120 stores is not a field plan. Before store teams call for help, Kevin needs to know which response center will support each store.
 
-David's design is to treat locations as database data, not coordinates exported to a separate map. Stores, response centers, and supplier sites become indexed points. The same workflow can test a 25-kilometer response radius, choose the nearest center, and produce map-ready output for the application.
+David keeps store, response-center, and supplier-site locations in the same database as the recall records. The database can check whether a store is within 25 kilometers of a response center, choose the closest center, and send the result to the application as map data. The team does not need to export coordinates to a separate mapping system and combine the results by hand.
 
-Tim promotes the existing longitude and latitude values to Oracle Spatial `SDO_GEOMETRY`, creates the Spatial indexes, and runs the proximity and distance SQL. He then produces GeoJSON that later APIs and the command center can use without recalculating assignments elsewhere.
+Oracle AI Database keeps application JSON, recall records, and location points in one database. Lab 1 kept the application report beside the recall records. Lab 2 adds locations to those same records. Tim can use one SQL workflow to connect the case report, affected stores, and response locations instead of moving data between separate systems.
 
-By the end of the lab, Kevin has response coverage and a nearest-center assignment for every affected store. David can carry the location evidence forward without introducing a spreadsheet-and-map handoff.
+Tim turns the existing longitude and latitude values into Oracle Spatial `SDO_GEOMETRY` points. He adds the indexes that make location searches fast, then uses SQL to find nearby response centers and calculate the closest one. He also produces GeoJSON for later APIs and the command center.
+
+By the end of the lab, every affected store has a response-center assignment. The application can show store teams who should support them and where that support is located.
+
+![group](images/2026-10-02-005122.png)
 
 Estimated Time: 10 minutes
 
@@ -24,7 +28,7 @@ In this lab, you will:
 
 ## Task 1: Promote Coordinates to Oracle Spatial
 
-Kevin needs a field plan, not raw coordinates. David promotes locations to first-class data; Tim creates the points and indexes.
+Kevin needs a field plan, not raw coordinates. David adds locations to the database records; Tim creates the points and indexes.
 
 1. Inspect the relational longitude and latitude values before adding spatial columns.
 
@@ -54,102 +58,92 @@ Kevin needs a field plan, not raw coordinates. David promotes locations to first
     </copy>
     ```
 
-    These are regular numeric columns. The next block is safe to rerun if you need to repeat this lab task.
+    ![2026-09-18-004984](images/2026-09-18-004984.png)
 
 2. Ensure and populate the `SDO_GEOMETRY` columns, then create the V2 spatial indexes.
 
+	First, we add new columns with the data type `SDP_GEOMETRY`.
+
     ```sql
     <copy>
-    declare
-        procedure run_ddl(
-            p_sql          in varchar2,
-            p_ignored_code in number
-        ) is
-        begin
-            execute immediate p_sql;
-        exception
-            when others then
-                if sqlcode != p_ignored_code then
-                    raise;
-                end if;
-        end;
-    begin
-        -- This block is rerunnable after a previous Lab 2 attempt.
-        run_ddl(
-            'alter table stores add (location mdsys.sdo_geometry)',
-            -1430
-        );
-        run_ddl(
-            'alter table response_centers add (location mdsys.sdo_geometry)',
-            -1430
-        );
-        run_ddl(
-            'alter table supplier_sites add (location mdsys.sdo_geometry)',
-            -1430
-        );
-    end;
-    /
+    alter table stores add (location mdsys.sdo_geometry);
+    
+    alter table response_centers add (location mdsys.sdo_geometry);
+    
+    alter table supplier_sites add (location mdsys.sdo_geometry);
+	</copy>
+    ```
 
+	Then we use the function with the parameters of longitude and latitude to convert each pair of coordinates into a geographic point. Oracle AI Database can use this to calculate distances and find nearby locations.
+	```sql
+	<copy>
     update stores
-    set    location = mdsys.sdo_geometry(longitude, latitude);
-
+    set location = mdsys.sdo_geometry(longitude, latitude);
+    
     update response_centers
-    set    location = mdsys.sdo_geometry(longitude, latitude);
-
+    set location = mdsys.sdo_geometry(longitude, latitude);
+    
     update supplier_sites
-    set    location = mdsys.sdo_geometry(longitude, latitude);
+    set location = mdsys.sdo_geometry(longitude, latitude);
+	</copy>
+    ```
 
-    declare
-        procedure run_ddl(
-            p_sql          in varchar2,
-            p_ignored_code in number
-        ) is
-        begin
-            execute immediate p_sql;
-        exception
-            when others then
-                if sqlcode != p_ignored_code then
-                    raise;
-                end if;
-        end;
-    begin
-        run_ddl(
-            'alter table stores modify (location not null)',
-            -1442
-        );
-        run_ddl(
-            'alter table response_centers modify (location not null)',
-            -1442
-        );
-        run_ddl(
-            'alter table supplier_sites modify (location not null)',
-            -1442
-        );
+	Now, we make sure that going forward data for `location` must always be provided.
+	```sql
+    <copy>
+    alter table stores modify (location not null);
+    
+    alter table response_centers modify (location not null);
+    
+    alter table supplier_sites modify (location not null);
+  </copy>
+    ```
 
-        run_ddl(
-            'create index stores_spatial_ix on stores(location) indextype is mdsys.spatial_index_v2',
-            -955
-        );
-        run_ddl(
-            'create index response_centers_spatial_ix on response_centers(location) indextype is mdsys.spatial_index_v2',
-            -955
-        );
-        run_ddl(
-            'create index supplier_sites_spatial_ix on supplier_sites(location) indextype is mdsys.spatial_index_v2',
-            -955
-        );
-    end;
-    /
+	Each `SPATIAL_INDEX_V2` index automatically creates the spatial metadata needed to describe its location column.
 
+	```sql
+    <copy>
+    create index if not EXISTS stores_spatial_ix on stores(location) indextype is mdsys.spatial_index_v2;
+    
+    create index if not EXISTS response_centers_spatial_ix on response_centers(location) indextype is mdsys.spatial_index_v2;
+    
+    create index if not EXISTS supplier_sites_spatial_ix on supplier_sites(location) indextype is mdsys.spatial_index_v2;
+    
     commit;
+
     </copy>
     ```
 
-    The 26ai constructor creates WGS84 points from longitude and latitude. The script inserts no rows into `USER_SDO_GEOM_METADATA`; each V2 index creates its metadata automatically.
+    
 
-    The block is rerunnable and safely recognizes columns and indexes that already exist.
+3. Update the affected-store view to use the store locations you just populated. The initial view contains a null placeholder because the spatial columns do not exist until this lab. Run this replacement before Task 2 so the distance queries receive the actual store locations.
 
-3. The prepared backend uses the populated `LOCATION` columns and the current `RECALL_LAB_API` package.
+    ```sql
+    <copy>
+    create or replace view recall_affected_stores_v as
+    select x.batch_id,
+           s.store_id,
+           s.store_code,
+           s.store_name,
+           s.region_code,
+           x.units_sent,
+           s.longitude,
+           s.latitude,
+           s.location
+    from   (
+               select sh.batch_id,
+                      si.store_id,
+                      sum(si.units_sent) as units_sent
+               from   shipments sh
+               join   shipment_items si
+                      on si.shipment_id = sh.shipment_id
+               group  by sh.batch_id, si.store_id
+           ) x
+    join   stores s on s.store_id = x.store_id;
+    </copy>
+    ```
+
+    ![2026-09-18-004985](images/2026-09-18-004985.png) 
 
 4. Inspect the promoted geometry values.
 
@@ -166,7 +160,9 @@ Kevin needs a field plan, not raw coordinates. David promotes locations to first
     </copy>
     ```
 
-    Each row is a two-dimensional point with geometry type `2001` and SRID `4326`.
+    Each row is a two-dimensional point with geometry type `2001` and SRID `4326`. Also, note that longitude and latitude is derived from the new location column (and not from the existing columns longitude and latitude).
+
+    ![2026-09-18-004986](images/2026-09-18-004986.png)
 
 5. Confirm the V2 indexes and their generated metadata.
 
@@ -184,7 +180,16 @@ Kevin needs a field plan, not raw coordinates. David promotes locations to first
                'SUPPLIER_SITES_SPATIAL_IX'
            )
     order  by table_name, index_name;
+    </copy>
+    ```
+    Each index reports `VALID` and uses the `MDSYS` V2 index type.
 
+    ![2026-09-18-004987](images/2026-09-18-004987.png)
+
+    Here we check the metadata:
+
+    ```sql
+    <copy>
     select table_name, column_name, srid
     from   user_sdo_geom_metadata
     where  table_name in ('STORES', 'RESPONSE_CENTERS', 'SUPPLIER_SITES')
@@ -192,7 +197,7 @@ Kevin needs a field plan, not raw coordinates. David promotes locations to first
     </copy>
     ```
 
-    Each index reports `VALID` and uses the `MDSYS` V2 index type. The second query returns generated SRID `4326` metadata.
+    ![2026-09-18-004988](images/2026-09-18-004988.png) 
 
 ## Task 2: Find Stores Within Response Radius
 
@@ -218,11 +223,33 @@ Kevin asks whether every store has nearby help. David defines a response-radius 
     </copy>
     ```
 
-    The result contains all 120 affected stores. An authorized recall desk serves each store within 25 kilometers.
+    Each row pairs a store with a response center within 25 kilometers. A store appears more than once when several centers are nearby. For example, 552 rows can represent 120 unique stores; the row count is not the store count.
 
-2. Note the operational result:
+    ![2026-09-18-004989](images/2026-09-18-004989.png)
 
-    - The generated national footprint includes 120 affected stores.
+2. Count the unique stores with at least one response center within 25 kilometers.
+
+    ```sql
+    <copy>
+    select count(distinct a.store_id) as covered_stores
+    from   recall_affected_stores_v a
+    cross  join response_centers rc
+    where  a.batch_id = 'B-482'
+    and    sdo_within_distance(
+               a.location,
+               rc.location,
+               'distance=25 unit=km'
+           ) = 'TRUE';
+    </copy>
+    ```
+
+    Expected result: `COVERED_STORES = 120`.
+
+    ![2026-09-18-004990](images/2026-09-18-004990.png)
+
+3. Note the operational result:
+
+    - The recall data includes 120 affected stores.
     - Every affected store has a nearby authorized response location.
     - The next task ranks the nearest center when service areas overlap.
 
@@ -269,36 +296,123 @@ Kevin needs one center accountable for each location. David chooses a repeatable
 
     All 120 affected stores now have a response-center assignment.
 
+    ![2026-09-18-004991](images/2026-09-18-004991.png)
+
 ## Task 4: Map Stores and Supplier Sites
 
-Kevin needs the plan in the application. David uses GeoJSON as the exchange format; Tim prepares the store and supplier location results.
+Kevin needs store and supplier locations in a format the returns application can map. Oracle Spatial converts each `SDO_GEOMETRY` value to GeoJSON with `SDO_UTIL.TO_GEOJSON`. The SQL/JSON functions below add each geometry to a GeoJSON Feature, include the recall-specific properties, and collect the features into one FeatureCollection.
 
-1. Use the queries in this task to return:
+1. Review the results already produced in Task 2 Steps 1–2 for the 25-kilometer response radius and Task 3 Step 1 for nearest-center assignments. Expect 120 unique covered stores and 120 nearest-center assignments. Reuse completed results; these two queries do not need to be rerun for this task.
 
-    - stores within the 25-kilometer response radius,
-    - nearest-center assignments for all affected stores,
-    - component supplier and sub-vendor locations,
-    - a store GeoJSON `FeatureCollection` with 120 features,
-    - a supplier-site GeoJSON `FeatureCollection` with 25 features.
+2. Return component supplier and sub-vendor locations for B-482.
 
-2. Explain why spatial belongs in the database for this workflow:
+    ```sql
+    <copy>
+    select distinct
+           t.component_code,
+           t.component_batch_id,
+           t.supplier_name,
+           t.site_code,
+           t.city || ', ' || t.state_code as site_location,
+           t.quality_status,
+           t.produced_at,
+           t.received_at
+    from   recall_component_trace_v t
+    where  t.batch_id = 'B-482'
+    order  by t.produced_at;
+    </copy>
+    ```
+
+    Expect 25 component batches across 25 supplier/sub-vendor sites. Each row identifies the component lot, supplier, and city/state location.
+
+3. Build the affected-store FeatureCollection.
+
+    ```sql
+    <copy>
+    select json_serialize(
+               json_object(
+                   'type' value 'FeatureCollection',
+                   'features' value json_arrayagg(
+                       json_object(
+                           'type' value 'Feature',
+                           'id' value a.store_id,
+                           'geometry' value
+                               json(sdo_util.to_geojson(a.location)),
+                           'properties' value json_object(
+                               'storeCode' value a.store_code,
+                               'storeName' value a.store_name,
+                               'region' value a.region_code,
+                               'unitsSent' value a.units_sent
+                               returning json
+                           )
+                           returning json
+                       )
+                       order by a.store_code
+                       returning json
+                   )
+                   returning json
+               )
+               returning clob pretty
+           ) as affected_store_geojson
+    from   recall_affected_stores_v a
+    where  a.batch_id = 'B-482';
+    </copy>
+    ```
+
+    Open the `AFFECTED_STORE_GEOJSON` CLOB value. Expect one `FeatureCollection` with 120 entries in `features`. Each feature has a point geometry and store code, store name, region, and units sent in its properties. The query returns one JSON document, not 120 worksheet rows.
+
+4. Build the supplier-site FeatureCollection.
+
+    ```sql
+    <copy>
+    select json_serialize(
+               json_object(
+                   'type' value 'FeatureCollection',
+                   'features' value json_arrayagg(
+                       json_object(
+                           'type' value 'Feature',
+                           'id' value t.supplier_site_id,
+                           'geometry' value
+                               json(sdo_util.to_geojson(ss.location)),
+                           'properties' value json_object(
+                               'componentCode' value t.component_code,
+                               'componentBatchId' value t.component_batch_id,
+                               'supplier' value t.supplier_name,
+                               'siteCode' value t.site_code,
+                               'qualityStatus' value t.quality_status
+                               returning json
+                           )
+                           returning json
+                       )
+                       order by t.supplier_site_id
+                       returning json
+                   )
+                   returning json
+               )
+               returning clob pretty
+           ) as component_site_geojson
+    from   recall_component_trace_v t
+    join   supplier_sites ss
+           on ss.supplier_site_id = t.supplier_site_id
+    where  t.batch_id = 'B-482';
+    </copy>
+    ```
+
+    Open the `COMPONENT_SITE_GEOJSON` CLOB value. Expect one `FeatureCollection` with 25 entries in `features`, each with a point geometry and component, supplier, and site properties. The join reads the populated `SUPPLIER_SITES.LOCATION` column from Task 1; the initial component trace view can still contain a null geometry placeholder.
+
+5. Explain why spatial belongs in the database for this workflow:
 
     - Store and supplier-site locations join directly to recall facts.
     - Spatial operators can use spatial indexes.
-    - SQL produces GeoJSON from the governed data used by later labs.
+    - SQL produces GeoJSON from the recall data used by later labs.
 
 You have completed Lab 2. Lab 3 traces upstream component lots and downstream customer exposure with SQL property graph.
 
-## Troubleshooting
+## Conclusion
 
-| Symptom | Likely cause | Recovery |
-|---|---|---|
-| `LOCATION` does not exist | The prepared workshop environment is incomplete | Ask the facilitator to verify the backend deployment. |
-| Column or index already exists | The promotion script already ran | Continue with verification; do not repeat the promotion step. |
-| Spatial index is invalid | Promotion stopped during index creation | Ask the facilitator to verify the backend deployment before retrying the spatial steps. |
-| Locations fall outside the continental U.S. | The database contains older generated coordinates | Ask the facilitator to refresh the prepared spatial data, then regenerate the GeoJSON captures. |
-| GeoJSON has fewer than 120 stores | Batch `B-482` data changed | Recheck `recall_affected_stores_v`. |
-| Supplier-site GeoJSON is empty | Component trace data did not load | Recheck `recall_component_trace_v`. |
+Kevin's business requirements can now be delivered directly from the database: find the response center for each affected store, check whether each store is within the response area, and return map data to the returns application.
+
+David keeps recall records and location points in Oracle AI Database together. The team does not need a separate Spatial database, a process to copy data between systems, or an integration to keep recall and map information aligned. Tim can use SQL to produce the assignments and GeoJSON that the application needs.
 
 ## Learn More
 

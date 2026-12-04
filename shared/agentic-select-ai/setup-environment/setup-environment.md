@@ -88,7 +88,7 @@ Perform the following steps to install the Ask Oracle Chatbot app. The applicati
 
 1. Download the `f101.sql` file by clicking on the button below, and store it in your local directory.
 
-    <a href="https://objectstorage.us-ashburn-1.oraclecloud.com/p/IFwRcEf0ubWd_o9zahkuHKJc_nUqx3jfGTqCz8VkSOR45exYOyouFgSnFyo4SX_R/n/c4u02/b/hosted_workshops/o/f101.sql" download="f101.sql" class="tryit-button">Download AskOracle</a>
+    <a href="https://objectstorage.us-ashburn-1.oraclecloud.com/p/JsqfrhyU1XL4XO9bVtcIwGUSyFvXdh-C3bAQlm8tBCjCubXXjibfvAWeJkHFOmbj/n/c4u02/b/hosted_workshops/o/f101.sql" download="f101.sql" class="tryit-button">Download AskOracle</a>
 
 2. From your Autonomous AI Database console, navigate to **Tool configuration** and copy the APEX URL.
 
@@ -105,7 +105,7 @@ Perform the following steps to install the Ask Oracle Chatbot app. The applicati
 
 8. Review the supporting objects and click **Install Supporting Objects**.
 
-9.  Next screen shows a confirmation screen with the supporting objects installed, click **Run Application**.
+9. Next screen shows a confirmation screen with the supporting objects installed, click **Run Application**.
 
 10. You'll be prompted with a login screen. Enter the APEX username and password. You are ready with a prompt screen.
 
@@ -119,10 +119,8 @@ You may now proceed to the next lab.
 ## Acknowledgements
 
 * **Author:** Sarika Surampudi, Principal User Assistance Developer
-* **Contributors:** 
-* Marcos Arancibia, Product Manager
-* Mark Hornick, Product Manager
-* **Last Updated By/Date:** Marcos Arancibia, August 2026
+* **Contributors:** Mark Hornick, Senior Dir of ML and AI Product Management ; Sherry LaMonica, Lead Principal Product Manager ; Marcos Arancibia, Product Mgt
+* **Last Updated By/Date:** Marcos Arancibia, September 2026
 
 
 
