@@ -51,7 +51,7 @@ Your tenancy has service limits that define the maximum number of resources you 
 
 *Sign in to your OCI account as a fleet administrator.*
 
-- In the OCI Console navigation menu, go to **Autonomous AI Database**. In the side menu, select **Exadata Infrastructure**. You will be redirected to the Exadata Infrastructure page under Exadata Database Service on Dedicated Exadata Infrastructure.
+- In the OCI Console navigation menu, go to **Oracle AI Database**. Select **Oracle Exadata Database Service on Dedicated Infrastructure**. In the sid emenu, click **Exadata Infrastructure**. 
 
 - Select the fleet compartment prepared in the [network-preparation lab](?lab=adb-network-prepare), then select **Create Exadata Infrastructure**.
 
@@ -65,27 +65,30 @@ Your tenancy has service limits that define the maximum number of resources you 
 
   ![This image shows the Database and storage options.](./images/create-cei3.png " ")
 
-- Optionally, configure the automatic maintenance schedule by selecting **Modify maintenance**.
+- Optionally, you can configure the automatic maintenance schedule (Quarterly and monthly) by selecting **Configure quarterly maintenance** and **Configure monthly maintenance** respectively.
 
-  ![This image shows configuring Automatic maintenance.](./images/create-cei3a.png " ")
+  ![This image shows configuring Automatic quarterly and monthly maintenance.](./images/create-cei4.png " ")
 
 - You can change the maintenance schedule by specifying the quarter, week, day, and time for automatic maintenance of your Exadata hardware.
 
-  ![This image shows the result of changing Maintennace schedule.](./images/create-cei3b.png " ")
+  ![This image shows the result of changing  customer managed schedule.](./images/create-cei4a.png " ")
+
+    ![This image shows the result of changing Maintenance schedule.](./images/create-cei4b.png " ")
 
 - Add contact email addresses for operational notifications and announcements, then select **Create Exadata Infrastructure**. When the Exadata Infrastructure becomes available, you can proceed to create an Autonomous VM Cluster and an Autonomous Container Database.
 
-  ![This image shows the result of adding contact details.](./images/create-cei4.png " ")
+  ![This image shows the result of adding contact details.](./images/create-cei5.png " ")
 
 *All done! You have successfully deployed Cloud Exadata Infrastructure.*
 
 You may now **proceed to the next lab**.
 
 ## Learn More
+
 [Creating an Exadata Cloud Infrastructure Instance](https://docs.oracle.com/en-us/iaas/exadatacloud/doc/ecs-create-instance.html#GUID-7860EF16-E79E-48DA-9D44-B5EE7B59B492)
 
 ## Acknowledgements
 
 - **Author** - Ranganath S R & Kris Bhanushali
 - **Adapted by** -  Vandana Rajamani, Consulting UA Developer, July 2026
-- **Last Updated By/Date** - Vandana Rajamani, Consulting UA Developer, July 2026
+- **Last Updated By/Date** - Vandana Rajamani, Consulting UA Developer, December 2026
