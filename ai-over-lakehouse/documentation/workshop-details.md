@@ -9,13 +9,14 @@ discussion buffer.
 
 ## Short Description
 
-Use Oracle Autonomous AI Lakehouse as an AI-powered query hub for enterprise
-data across Databricks and Oracle. Add business context with Data Studio, then
-use Codex through MCP to answer a cross-source business question reliably.
+Connect Oracle Operations data and Databricks Unity/Iceberg data to Oracle AI
+Lakehouse. Use Data Studio to add reviewed business context, then use Codex
+through Oracle Data Studio MCP to create a governed Analytic View and answer a
+cross-source business question.
 
 ## Long Description
 
-PeakGear is a fictional sporting goods retailer with product and digital interaction data in Databricks, operational
+PeakGear has product and digital interaction data in Databricks, operational
 returns in an existing Oracle database, and business users who want a simple
 answer: which product categories should be prioritized? Raw connectivity alone
 does not define what customer interest means or how it should be compared with
@@ -39,7 +40,7 @@ drill-down reproducible.
 | Total | | 75 |
 
 Start with participant sign-in. ADMIN setup is not a learner task: the reservation provisions the
-database user, grants, source credentials, ORDS access, Operations link, network ACL, and AI profile.
+database user, grants, ORDS access, Operations link, network ACL, and AI profile.
 
 AI Enrichment is performed only in Lab 4 for all three raw tables: digital
 interactions, the product catalog, and operational returns. Lab 5 reuses the
@@ -53,28 +54,17 @@ final question in the same lab.
 * OCI Login Credentials, Tenancy Information, and Environment Details from
   the learner's own Reservation Information. The database password and OCI
   password are different; no participant ADMIN access is required.
-* DBX_PEAKGEAR_OAUTH and ADLS_PEAKGEAR_DATA already provisioned for
-  PEAKGEAR_USER and selectable in Data Studio. Learners do not create them
-  or enter source passwords or OAuth values. The public
-  [Connection field reference](../assets/event-lab-values.md) lists the prepared
-  names and endpoint. Ask the instructor if either credential is missing.
+* The shared [Event lab values](../assets/event-lab-values.md), included directly
+  in the workshop with the event owner's approval. They contain the prepared
+  Operations link name, Azure storage password, Databricks OAuth
+  values, and source endpoints; no separate handout is needed for those values.
 * An available Oracle Operations database that exposes
   `CUSTOMER_RETURN_EVENTS`.
 * A Databricks Unity Catalog endpoint with `ICEBERG.PRODUCTS` and
   `ICEBERG.DIGITAL_CLICKSTREAM_EVENTS`.
 * A default AI profile already configured for the assigned database. It must
   allow Data Studio AI Enrichment; participants do not create the profile.
-* A macOS laptop with Terminal or a Windows laptop with Windows PowerShell
-  5.1 or later. Lab 3 includes separate setup instructions for both platforms.
-* Codex installed, signed in, and able to create a local task. Event organizers
-  must arrange a supported desktop client and account access before the event;
-  a LiveLabs reservation does not supply a Codex account. Confirm that managed
-  laptops permit the user-scoped package installation and project-scoped MCP.
-  See the [official desktop setup](https://learn.chatgpt.com/docs/app) and
-  [Windows guidance](https://learn.chatgpt.com/docs/windows/windows-sandbox).
-* No prior experience with Analytic Views, Iceberg, Python, or manual MCP
-  configuration is required. The Starter Kit installs its own package runner
-  and Python runtime; learners do not install these tools manually.
+* A Mac with Terminal, and Codex Desktop installed and signed in.
 
 ## Learning Outcomes
 
@@ -93,4 +83,4 @@ After completing this workshop, participants can:
 ## Acknowledgements
 
 * **Author** - Oracle AI Lakehouse workshop team
-* **Last Updated By/Date** - Oracle AI Lakehouse workshop team, November 2026
+* **Last Updated By/Date** - Oracle AI Lakehouse workshop team, October 2026
