@@ -47,7 +47,7 @@ is added to the package.
 | Screenshot 2026-10-08 at 4.18.47 PM | ai-enrichment/images/local-table-ai-enrichment-entry.png | 4 | Digital Intent table Overview with empty annotations and the AI Enrichment entry point |
 | Screenshot 2026-10-08 at 4.19.21 PM | ai-enrichment/images/local-table-ai-enrichment-review.png | 4 | Editable table and column fields, Show code, and Save; visible suggestions are not the final contract |
 | Screenshot 2026-10-08 at 4.19.35 PM | ai-enrichment/images/local-table-annotations-saved.png | 4 | Catalog Overview after Save; illustrates annotation locations, not complete contract validation |
-| 11 | analytic-views/images/final-governed-answer.png | 5 | Governed category recommendation and drill-down |
+| 11 | analytic-views/images/final-governed-answer.png | 5, historical | Prior snapshot result. The learner page now verifies the AV and reconciles both measures for the current reservation. |
 
 ## Still needed
 
@@ -62,7 +62,7 @@ is added to the package.
 
 * The earlier view-based screenshots are retained as historical dry-run
   evidence but are no longer embedded in the affected learner pages. Lab 4
-  now embeds the four owner-supplied local-table screenshots. The raw-question
+  uses the current Data Studio navigation and retains the earlier screenshots as historical references. The raw-question
   and enriched-answer captures still need table-based replacements. Reservation screenshots are
   explicitly examples. The Environment Details image was edited with Image
   Generation solely to mask the database password and is labelled a redacted
@@ -73,12 +73,8 @@ is added to the package.
   Review unrelated database names, compartments, tenant labels, and browser
   identity before publishing externally.
 * Each Markdown image has descriptive alt text.
-* Lab 4 screenshots are unmodified and contain no visible passwords or tokens.
-  They show the older Catalog navigation; the learner text maps this to the
-  current Data > Database path until new AI Enrichment captures are available.
-  Their database labels are examples. The review and saved screenshots do not
-  prove fresh AI generation, an ALTER TABLE target check, or completion of the
-  exact Task 2 contract; learner captions preserve these evidence boundaries.
+* The Lab 4 and Lab 5 captures above document earlier UI and snapshot data.
+  The current exercises verify saved comments and AV totals in each reservation.
 * The old default-ai-profile.png remains a historical asset, not the current
   learner reference: profile names must come from the reservation.
 * The November 9 Lab 2 screenshots are unmodified originals from the email.

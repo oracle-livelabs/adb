@@ -4,9 +4,11 @@ Run with: python3 -m unittest discover -s documentation/tests -v
 These mocks verify helper control flow and returned labels, not Oracle execution.
 """
 
+from contextlib import closing
 import importlib.util
 import json
 from pathlib import Path
+import sqlite3
 import sys
 import types
 import unittest
@@ -45,11 +47,10 @@ def load_runtime():
 runtime = load_runtime()
 
 
-def contract_rows():
+def description_rows():
     return [
-        {"OBJECT_NAME": name, "ANNOTATION_NAME": annotation, "ANNOTATION_VALUE": "reviewed"}
+        {"OBJECT_NAME": name, "DESCRIPTION": "reviewed"}
         for name in ("LAB_DIGITAL_INTENT_RAW_T", "LAB_PRODUCTS_RAW_T")
-        for annotation in ("DESCRIPTION", "TAGS")
     ]
 
 
@@ -63,7 +64,7 @@ def source_table_rows():
 class InterestRankingTests(unittest.TestCase):
     def setUp(self):
         self.client = types.SimpleNamespace(Misc=Mock(), rest=Mock())
-        self.client.Misc.run_query.side_effect = [source_table_rows(), contract_rows(), []]
+        self.client.Misc.run_query.side_effect = [source_table_rows(), description_rows(), []]
         self.client.rest.get_prefix.return_value = "/test"
 
     def run_helper(self, rows=None):
@@ -99,14 +100,14 @@ class InterestRankingTests(unittest.TestCase):
         self.assertEqual(result["status"], "needs_data_studio_contract")
 
     def test_product_contract_is_required(self):
-        self.client.Misc.run_query.side_effect = [source_table_rows(), contract_rows()[:2]]
+        self.client.Misc.run_query.side_effect = [source_table_rows(), description_rows()[:1]]
         result = self.run_helper()
         self.assertEqual(result["object"], "PEAKGEAR_USER.LAB_PRODUCTS_RAW_T")
         self.client.rest.post.assert_not_called()
 
-    def test_blank_annotation_does_not_unlock_ranking(self):
-        rows = contract_rows()
-        rows[0]["ANNOTATION_VALUE"] = "   "
+    def test_blank_description_does_not_unlock_ranking(self):
+        rows = description_rows()
+        rows[0]["DESCRIPTION"] = "   "
         self.client.Misc.run_query.side_effect = [source_table_rows(), rows]
         result = self.run_helper()
         self.assertEqual(result["missing_annotations"], ["DESCRIPTION"])
@@ -123,7 +124,7 @@ class InterestRankingTests(unittest.TestCase):
         self.assertEqual(self.client.rest.post.call_args.kwargs["timeout"], 90)
 
     def test_duplicate_product_keys_stop_before_label_join(self):
-        self.client.Misc.run_query.side_effect = [source_table_rows(), contract_rows(), [{"PRODUCT_ID": 1, "PRODUCT_ROWS": 2}]]
+        self.client.Misc.run_query.side_effect = [source_table_rows(), description_rows(), [{"PRODUCT_ID": 1, "PRODUCT_ROWS": 2}]]
         result = self.run_helper()
         self.assertEqual(result["status"], "needs_unique_product_keys")
         self.client.rest.post.assert_not_called()
@@ -148,14 +149,34 @@ class InterestRankingTests(unittest.TestCase):
         row = {"PRODUCT_ID": 17, "PRODUCT_NAME": None, "DIGITAL_EVENTS": 10}
         self.assertIsNone(self.run_helper([row])["rows"][0]["PRODUCT_NAME"])
 
-    def test_contract_parser_handles_tuple_and_lowercase_rows(self):
+    def test_description_parser_handles_tuple_and_lowercase_rows(self):
         self.client.Misc.run_query.side_effect = [json.dumps({"items": [
-            ["LAB_PRODUCTS_RAW_T", "DESCRIPTION", "Product catalog"],
-            {"object_name": "LAB_PRODUCTS_RAW_T", "annotation_name": "TAGS", "annotation_value": "product_catalog"},
+            ["LAB_PRODUCTS_RAW_T", "Product catalog"],
+            {"object_name": "LAB_DIGITAL_INTENT_RAW_T", "description": "One row per event"},
         ]})]
-        contract = runtime._saved_interest_contracts(self.client)
-        self.assertEqual(contract["LAB_PRODUCTS_RAW_T"]["DESCRIPTION"], "Product catalog")
-        self.assertEqual(contract["LAB_PRODUCTS_RAW_T"]["TAGS"], "product_catalog")
+        descriptions = runtime._saved_interest_descriptions(self.client)
+        self.assertEqual(descriptions["LAB_PRODUCTS_RAW_T"], "Product catalog")
+        self.assertEqual(descriptions["LAB_DIGITAL_INTENT_RAW_T"], "One row per event")
+
+    def test_description_lookup_prefers_comments_and_supports_legacy_reservations(self):
+        with closing(sqlite3.connect(":memory:")) as db:
+            db.executescript("""
+                CREATE TABLE user_tab_comments (table_name, table_type, comments);
+                CREATE TABLE user_annotations_usage
+                    (object_name, object_type, column_name, annotation_name, annotation_value);
+                INSERT INTO user_tab_comments VALUES
+                    ('LAB_DIGITAL_INTENT_RAW_T', 'TABLE', 'Reviewed events'),
+                    ('LAB_PRODUCTS_RAW_T', 'TABLE', ' '),
+                    ('UNRELATED_TABLE', 'TABLE', 'Unrelated');
+                INSERT INTO user_annotations_usage VALUES
+                    ('LAB_DIGITAL_INTENT_RAW_T', 'TABLE', NULL, 'DESCRIPTION', 'Stale events'),
+                    ('LAB_PRODUCTS_RAW_T', 'TABLE', NULL, 'DESCRIPTION', 'Reviewed products'),
+                    ('LAB_PRODUCTS_RAW_T', 'TABLE', 'PRODUCT_ID', 'DESCRIPTION', 'Column only');
+            """)
+            self.assertEqual(db.execute(runtime._DIGITAL_DESCRIPTIONS_SQL).fetchall(), [
+                ("LAB_DIGITAL_INTENT_RAW_T", "Reviewed events"),
+                ("LAB_PRODUCTS_RAW_T", "Reviewed products"),
+            ])
 
     def test_no_connection_is_a_controlled_error(self):
         with patch.object(runtime, "get_adp", return_value=None):
