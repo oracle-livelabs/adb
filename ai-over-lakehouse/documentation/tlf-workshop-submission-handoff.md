@@ -65,10 +65,10 @@ They then connect Codex through the
 Oracle Data Studio MCP server and ask a simple business question. Codex
 correctly refuses to invent a ranking from raw objects. Participants use Data
 Studio AI Enrichment to review and save the business meaning of the data, then
-repeat the same question and receive a better, annotation-backed answer.
+repeat the same question and receive an answer grounded in the saved descriptions.
 
 For the final cross-source question, Codex identifies that descriptions and
-tags alone are not a governed multidimensional model. Through MCP, Codex
+descriptions provide business context. A governed model adds reusable measures and hierarchies. Through MCP, Codex
 creates or reuses and validates one Analytic View with common time, product,
 category, and aggregation semantics through explicit SQL DDL in adp_run_query.
 The two facts are aggregated independently by product/month before combination,
@@ -77,8 +77,9 @@ The final answer ranks product categories using source-period
 digital interest and returned units, with repeatable product-level drill-down
 and explicit limitations.
 
-The workshop demonstrates Oracle AI Lakehouse as the governed decision layer
-across existing Oracle and Databricks data, with Data Studio as the primary
+PeakGear is a fictional sporting goods retailer. The workshop demonstrates
+Oracle AI Lakehouse as an AI-powered query hub across existing Oracle and
+Databricks data, with Data Studio as the primary
 user experience and Codex as the AI client.
 
 ## Catalog abstract
@@ -113,7 +114,7 @@ The business question is:
   separate learner-built staging pipeline.
 * Uses Data Studio as the visual place to connect sources and review AI-assisted
   business metadata.
-* Persists reviewed descriptions and tags as native database annotations.
+* Saves reviewed table and column descriptions as database comments.
 * Uses Analytic Views to govern measures, hierarchies, grain, and drill-down.
 * Gives Codex task-oriented MCP access as PEAKGEAR_USER, not an administrator
   database account. Source credentials are stored in the database, not passed
@@ -140,9 +141,9 @@ The business question is:
 
 ### Not the primary audience
 
-This is not a no-code business-user workshop. Participants perform source
-credential, catalog-mount, SQL, and MCP setup steps. Database administration
-and reservation provisioning are not participant tasks.
+This is not a no-code business-user workshop. Participants select provisioned
+source credentials and perform catalog-mount, SQL, and MCP setup steps. Database
+administration and credential provisioning are provider tasks.
 
 ## Recommended prior knowledge
 
@@ -154,13 +155,16 @@ Participants should be comfortable with:
 * the purpose of OAuth credentials; and
 * basic use of a desktop AI assistant.
 
-Prior experience with Oracle Analytic Views, Iceberg internals, Python, uv, or
+Prior experience with Oracle Analytic Views, Iceberg internals, Python, or
 manual MCP configuration is not required.
 
 ## Participant prerequisites
 
-* A macOS laptop for the current starter-kit implementation.
-* Codex Desktop installed and signed in.
+* A macOS laptop with Terminal or a Windows laptop with Windows PowerShell
+  5.1 or later. Separate setup and maintenance scripts are included.
+* Codex installed, signed in, and able to create a local task. The event
+  organizer arranges supported client installation and account access before
+  the workshop; the reservation does not include a Codex account.
 * A modern browser.
 * Internet access.
 * An active, ready LiveLabs reservation with OCI Login Credentials, Tenancy
@@ -169,9 +173,10 @@ manual MCP configuration is not required.
 * The database-specific ADP_URL obtained by running the read-only query in
   Lab 3, Task 1 as PEAKGEAR_USER in Data Studio. The provider validates access
   before release.
-* The shared [Event lab values](../assets/event-lab-values.md). Source endpoints,
-  Azure storage password, Databricks client ID, client secret, and the prepared
-  Operations link name are printed in the workshop for copy/paste.
+* DBX_PEAKGEAR_OAUTH and ADLS_PEAKGEAR_DATA already provisioned for
+  PEAKGEAR_USER. The public
+  [Connection field reference](../assets/event-lab-values.md) lists the saved
+  credential names and endpoint. Learners do not enter source secrets.
 
 ## Environment prerequisites
 
@@ -200,8 +205,7 @@ This is the current hands-on boundary:
    distinguishing OCI login from database login.
 2. Connect Data Studio to the assigned database with Environment Details and
    verify the participant identity.
-3. Use Data Studio UI to create the Azure storage credential and Databricks
-   OAuth credential.
+3. Confirm the two provisioned source credentials in Data Studio.
 4. Use Data Studio UI to mount the Databricks Unity/Iceberg catalog.
 5. Preview five rows from each live source, then create three
    user-owned local raw snapshot tables for products, digital intent, and
@@ -211,7 +215,7 @@ This is the current hands-on boundary:
    using ADP_URL and the reservation's Database Password. No ADMIN login is
    needed.
 7. Ask a simple raw-data question and observe a controlled stop.
-8. Use Data Studio AI Enrichment to review and save descriptions and tags.
+8. Use Data Studio AI Enrichment to review and save descriptions.
 9. Repeat the same question and observe the improved answer.
 10. In Lab 5, ask a harder cross-source question and identify the governed-model gap.
 11. In the same lab and Codex task, paste the short authorized build request
@@ -265,8 +269,8 @@ After completing the workshop, participants can:
 | Total |  | 75 minutes |
 
 AI Enrichment is performed only in Lab 4, where participants review and save
-the descriptions and tags for all three raw tables. Lab 5 reuses those saved
-annotations for the harder question, identifies the model requirements, builds
+the descriptions for all three raw tables. Lab 5 reuses those saved
+descriptions for the harder question, identifies the model requirements, builds
 and validates one Analytic View, and answers the final question in one module.
 It does not repeat enrichment.
 
@@ -360,11 +364,13 @@ The workshop is successful when:
 
 ## Event values and publication notes
 
-* The event owner approved publishing the shared values in
-  `assets/event-lab-values.md` for this one-off event. Participant source
-  credential/mount steps use concrete values, not private-handout placeholders.
-* The original Databricks screenshots show the approved endpoints and client
-  ID. The UI still masks password fields; copy-ready secrets are in the text.
+* Publish only public endpoints and credential aliases. Azure SAS tokens,
+  concrete Databricks client IDs, client secrets, and passwords must not appear
+  in text, SQL, screenshots, or ZIPs. The OAuth credential screenshot that
+  displayed a client ID has been withdrawn.
+* Provisioning prerequisite: create DBX_PEAKGEAR_OAUTH and ADLS_PEAKGEAR_DATA
+  for PEAKGEAR_USER before the reservation is ready. Source secrets remain in
+  the private provider workflow. See [provisioning.md](provisioning.md).
 * Do not add ADMIN login details, unrelated secrets, or OCI API private keys.
 * Do not publish reservation database or OCI passwords. The Lab 1 environment
   screenshot is explicitly a password-redacted illustration; its other values
@@ -378,7 +384,9 @@ The workshop is successful when:
   provider validates that this read-only query succeeds; participants do not
   switch to ADMIN if it fails.
   Review unrelated database names, compartments, and tenant labels before
-  external publication. Retire the shared event credentials after the event.
+  external publication. Service owners must revoke/rotate previously exposed
+  credentials and audit access before reuse; removing the current values does
+  not purge Git history.
 
 ## Current content status
 
@@ -395,7 +403,7 @@ Completed:
 
 Still required before publication:
 
-* Data Studio Catalog screenshot after the reviewed annotations are saved.
+* Data Studio table Overview after the reviewed description is saved.
 * Codex screenshot explaining the governed-model gap.
 * Codex screenshot creating or reusing and validating one AV with both SUM measures.
 * Final end-to-end dry run in the target event environment.
@@ -405,7 +413,7 @@ Still required before publication:
 
 ## Known evidence boundaries
 
-* Data Studio descriptions and tags are annotations. They improve context but
+* Data Studio descriptions provide business context and
   do not themselves enforce joins, measures, hierarchies, or aggregation.
 * Analytic Views provide the governed multidimensional contract used in the
   final stage.
@@ -448,13 +456,13 @@ When using this document to populate TLF:
 7. Do not describe annotations as constraints or guaranteed joins.
 8. Do not claim sales, revenue, margin, return rate, or data-caching performance
    that the lab does not prove.
-9. Publish only the explicitly owner-approved shared source values; keep
-   reservation passwords, personal credentials, and unrelated secrets out of
-   public output. Label reservation screenshots as illustrative examples.
+9. Publish no source credentials, reservation passwords, personal credentials,
+   or unrelated secrets. Use the private View Login Info fields and label
+   reservation screenshots as illustrative examples.
 10. Use the files listed above as the source of truth for final links and
     current readiness.
 
 ## Acknowledgements
 
 * **Author** - Oracle AI Lakehouse workshop team
-* **Last Updated By/Date** - Oracle AI Lakehouse workshop team, October 2026
+* **Last Updated By/Date** - Oracle AI Lakehouse workshop team, November 2026

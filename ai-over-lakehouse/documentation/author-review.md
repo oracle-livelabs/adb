@@ -20,6 +20,15 @@ participant to create, edit, or validate an AI profile.
 ## Mandatory dry-run checks
 
 - [ ] The default workshop page starts at Lab 1; no participant ADMIN setup is listed.
+- [ ] PeakGear is introduced as fictional, and the cross-source query-hub
+  business benefit is explained before setup.
+- [ ] Before the event, every participant has a supported installed Codex
+  client, account access, and permission to use local project-scoped MCP.
+- [ ] Run the downloaded Starter Kit on a clean macOS laptop and a clean native
+  Windows laptop: install packages, enter URL/password, save to the OS credential
+  store, trust the local project, and obtain a ready MCP connection. Exercise
+  Restart/Stop/Status on each OS and preserve unrelated project configuration.
+  Offline tests do not replace these two target-machine dry runs.
 - [ ] Reservation Information provides OCI Login Credentials separately from
   Database User and Database Password; the participant user is PEAKGEAR_USER.
 - [ ] On a fresh reservation, verify whether the OCI login forces a first-use
@@ -34,24 +43,45 @@ participant to create, edit, or validate an AI profile.
 - [ ] Data Studio Region, Compartment, and Database Name match the reservation.
 - [ ] Before release, validate that PEAKGEAR_USER can run the read-only
   V$PDBS cloud-identity lookup. Lab 3 Task 1 obtains ADP_URL before
-  01-setup-peakgear-mcp.command; participants do not switch to ADMIN.
+  the OS-specific 01 setup script; participants do not switch to ADMIN.
 - [ ] `PEAKGEAR_USER` can sign in using Environment Details → Database Password,
   not the OCI Login Credentials password or a sample password.
-- [ ] Data Studio UI creates the Azure credential and Unity/Iceberg mount.
+- [ ] Both source credentials are already provisioned for PEAKGEAR_USER:
+  DBX_PEAKGEAR_OAUTH and ADLS_PEAKGEAR_DATA. They appear in Credentials and in
+  the catalog form. Learners do not create them or enter source secrets.
+- [ ] Data Studio UI mounts Unity/Iceberg using the saved credentials.
+- [ ] Lab 2's SQL note remains reference-only. In a separate test reservation,
+  validate a successful mount and both Iceberg sample reads. Test a wrong user,
+  each missing credential, and an existing mount. Credential checks must run
+  before mounting; an existing mount remains intact. Neither SQL reference
+  creates, replaces, refreshes, or deletes credentials. After a timeout,
+  inspect Data > Database before retrying.
+- [ ] Data > Database > Add > Iceberg Catalog matches the current navigation.
+  The form's default name/type are replaced with DBX_UNITY_PEAKGEAR and Unity.
+  Both provisioned credentials are selected before Test, then Add. Test success
+  is described as catalog metadata access only; sample SELECTs prove file access.
+  Expanding the connected catalog exposes tables without a mandatory extra refresh.
+- [ ] Save separate, named live-source-check and local-snapshot worksheets.
+  Follow Worksheets > three-dot menu > Rename, then the Save disk icon. Each
+  gutter Run SQL triangle executes its own statement; wait for its result.
+  Confirm all three snapshot names in SQL Worksheet > Data Explorer > Database
+  > PEAKGEAR_USER > Tables, and confirm sample rows in Data > Database.
+  Explain live federation versus optional local copies for performance/enrichment.
 - [ ] `PRODUCTS` and `DIGITAL_CLICKSTREAM_EVENTS` return real rows.
 - [ ] Lab 2 reads up to five rows from each remote source before local raw-table
   creation; no full source count or data-caching exercise is present. Table
   creation completes and Sample Data shows rows for all three local tables.
-- [ ] The default AI profile produces non-empty descriptions and tags for the
-  table and every column; an editable dialog or pre-existing tags alone are not
-  proof that fresh AI Enrichment succeeded.
+- [ ] AI Enrichment suggests descriptions for the three raw tables. For each
+  table, use the prepared description if essential rules are missing or misleading.
 - [ ] Codex `adp_get_connection_info` confirms the reserved database URL,
   `PEAKGEAR_USER`, a ready session, and the expected JSON response adapter.
 - [ ] The raw question receives an appropriately cautious answer.
-- [ ] Lab 4 saves reviewed descriptions and tags for all three raw tables,
-  including the product-name and join-key column definitions; the metadata is
-  visible in Catalog.
-- [ ] Lab 5 reuses the Lab 4 annotations without repeating AI Enrichment.
+- [ ] Lab 4 saves reviewed descriptions for all three raw tables. Confirm the
+  rules in Data > Database > Overview and in the database comment query.
+- [ ] Before enrichment, Codex stops on missing business definitions. After
+  saving descriptions, the same question returns named products and counts
+  for the actual snapshot month, with unattributed events reported separately.
+- [ ] Lab 5 uses the saved descriptions in the same Codex task.
 - [ ] Lab 5 contains the harder question, model requirements, AV creation,
   and final governed answer in order; there is no separate Lab 6.
 - [ ] The enriched simple answer uses product names from the reviewed product
@@ -92,26 +122,28 @@ participant to create, edit, or validate an AI profile.
 
 * The product-grain check must pass before joining labels or building a model;
   resolving duplicate reads must not mean arbitrarily deduplicating source data.
-* Confirm the Data Studio AI Enrichment dialog targets `ALTER TABLE` for each
-  local raw table. Lab 4 now has table-based entry, review, and saved-state
-  screenshots; they illustrate the UI but do not prove the target check or
-  exact contract completeness. Replace the remaining historical raw-question
-  and enriched-answer captures.
+* Confirm that the comment query returns the saved definitions for all
+  three tables and that the updated Starter Kit can also read a legacy
+  DESCRIPTION annotation when the corresponding comment is absent.
 * Local tables are snapshots; a new reservation dry run must validate the
   one-time copy duration, quota, and product-key uniqueness before analytics.
-* The exact current Data Studio labels for Azure credential and Unity mount UI
-  require capture before those steps are published.
+* The current Data Studio labels for selecting provisioned credentials and
+  mounting Unity must match the learner instructions.
 * Verify that `adp_run_query` can execute the required explicit SQL DDL as
   PEAKGEAR_USER in the target event release. The Lab 5 workflow does not use
   the high-level Analytic View builder.
-* Only the event-owner-approved shared values in `assets/event-lab-values.md`
-  are included. Do not add unrelated credentials, ADMIN passwords, or OCI API
-  private keys. The owner-confirmed mount script is the source for the Azure
-  and Databricks values; a new end-to-end dry run is still required.
+* Do not publish passwords, SAS tokens, concrete Databricks client IDs, client
+  secrets, or private keys in text, SQL, screenshots, or the Starter Kit ZIP.
+  Run the offline credential regression checks before publishing.
+* Verify both source credentials are provisioned for PEAKGEAR_USER and selectable
+  in the catalog form; learners must not need source secrets from View Login Info.
+  Service owners must revoke/rotate previously exposed credentials and audit
+  access; a new reservation must complete Lab 2 using the prepared credentials.
+  Removing files does not purge Git history.
 * Participant database passwords come only from the active LiveLabs reservation.
   The legacy provider SQL is not a learner step or a source of the live password.
 
 ## Acknowledgements
 
 * **Author** - Oracle AI Lakehouse workshop team
-* **Last Updated By/Date** - Oracle AI Lakehouse workshop team, October 2026
+* **Last Updated By/Date** - Oracle AI Lakehouse workshop team, November 2026

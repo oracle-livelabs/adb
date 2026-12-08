@@ -4,236 +4,228 @@ Estimated Time: 15 minutes
 
 ## Introduction
 
-PeakGear connects two live systems:
+PeakGear wants to know which product categories to prioritize after comparing customer interest with returns. The data for that question is split across Databricks Unity Catalog, which holds the product catalog and clickstream events, and an Oracle Operations database, which holds return events.
 
-* Databricks Unity Catalog supplies the Iceberg product catalog and digital
-  clickstream events.
-* The existing Oracle Operations database supplies return events through the
-  public database link already provisioned for your LiveLabs reservation.
-
-You will connect Databricks through the Data Studio UI, verify both live
-sources, and create three participant-owned local tables. The tables are
-workshop snapshots so later queries do not repeatedly scan remote sources.
+In this lab, you verify access to the live sources, connect the Databricks catalog, and create local snapshots for later enrichment and analysis. The tables give the next labs a consistent starting point, but do not refresh automatically.
 
 ### Objectives
 
 In this lab, you will:
 
-* create the Azure storage and Databricks OAuth credentials in Data Studio;
-* mount the Databricks Unity Iceberg catalog;
-* prove access to the two connected sources; and
-* create the three raw business objects used by Codex.
+* Identify the two provisioned source credentials;
+* Connect the Databricks Unity Iceberg catalog using those credentials;
+* Prove access to the two connected sources; and
+* Create the three raw business objects used by Codex.
 
-## Task 1: Create the Azure storage credential in Data Studio
+## Task 1: Verify the provisioned source credentials
 
-Open the connected database's **Settings** (gear icon), then select
-**Credentials**. This one-off event includes the shared values for copy/paste;
-no separate handout is needed. The complete reference is
-[Event lab values](../assets/event-lab-values.md).
+LiveLabs provisioning has already created both credentials for PEAKGEAR\_USER in your assigned database:
 
-![In Database Settings, select Credentials and click Create credential.](images/azure-credential-start.png)
-
-| Credential | Purpose | Value type |
-|---|---|---|
-| ADLS&#95;PEAKGEAR&#95;DATA | Read Iceberg files in Azure Blob Storage | Event Azure storage password |
-| DBX&#95;PEAKGEAR&#95;OAUTH | Obtain renewable Unity Catalog access tokens | Databricks OAuth client |
-
-Click **Create credential** and enter:
-
-| Field | Value |
+| Credential | Purpose |
 |---|---|
-| Credential Name | ADLS&#95;PEAKGEAR&#95;DATA |
-| Description | Credential to access data in Azure Storage |
-| Credential type | Azure |
-| Username | livelab |
+| ADLS\_PEAKGEAR\_DATA | Read the Iceberg files in Azure Blob Storage |
+| DBX\_PEAKGEAR\_OAUTH | Authenticate to Databricks Unity Catalog |
 
-Copy this into **Password**:
+1. Open the credential list. In Data Studio, open the connected database's **Settings** (gear icon), then select **Credentials**.
 
-~~~text
-<copy>
-tFODcOQJpwaApm/p3wEqAdYIbvq9/N/jlMsbd2EMz6KwAyXps2+7D1TWLOvBQ8fCPOxaCXznM/YD+AStYElH9Q==
-</copy>
-~~~
+2. Confirm both credentials appear.
+    - You will select them in Task 2. Do not create credentials or enter storage passwords, client IDs, or client secrets.
+    - If a credential is missing, stop and ask the instructor to check the reservation. Provide the missing name and your **Database Name**.
+    - See the [Connection field reference](../assets/event-lab-values.md) for the prepared names and public connection settings.
 
-Save the credential. Keep the name exactly. Both source credentials must be
-owned by PEAKGEAR&#95;USER, not `ADMIN`. Create the OAuth credential in Task 2.
+## Task 2: Connect the Databricks Unity Catalog
 
-![Create the ADLS&#95;PEAKGEAR&#95;DATA Azure credential. The password field is masked.](images/create-azure-storage-credential.png)
+1. In the left navigation, expand **Data**, choose **Database**, then select
+    **Add > Iceberg Catalog**.
 
-Storage path for this event:
+    ![Data Studio Data > Database navigation with Add > Iceberg Catalog selected.](images/add-iceberg-catalog.png)
 
-~~~text
-<copy>
-https://livelab.blob.core.windows.net/digital-demand/peakgear-managed/
-</copy>
-~~~
+2. Enter the public catalog settings from the table.
 
-## Task 2: Mount the Databricks Unity Catalog
+    | Field | Value |
+    |---|---|
+    | Catalog name | DBX\_UNITY\_PEAKGEAR |
+    | Iceberg catalog type | Unity |
+    | Iceberg catalog endpoint | https://adb-2242907740736663.3.azuredatabricks.net/api/2.1/unity-catalog/iceberg-rest/v1/catalogs/peakgear |
+    | Iceberg catalog credentials | Select DBX\_PEAKGEAR\_OAUTH |
+    | Bucket credentials | Select ADLS\_PEAKGEAR\_DATA |
 
-In **Catalog**, click **Add**, then choose **Iceberg catalog**.
+    ![Add Iceberg Catalog form with default values. Use the settings in the table above.](images/mount-iceberg-catalog.png)
 
-![In Catalog, click Add and choose Iceberg catalog.](images/add-iceberg-catalog.png)
+3. Select the credentials, test the connection, and add the catalog.
+    - Choose DBX\_PEAKGEAR\_OAUTH for **Iceberg catalog credentials**.
+    - Choose ADLS\_PEAKGEAR\_DATA for **Bucket credentials**.
+    - Click **Test** before clicking **Add**. Wait for **Catalog metadata access test passed. Object storage data access was not tested.** Task 3's sample queries verify data access.
+    - If Test fails, retain the error and ask the instructor. When it passes, click **Add**.
 
-Enter:
+    ![Catalog metadata test passed. Sample queries in Task 3 verify storage reads.](images/test-iceberg-catalog.png)
 
-| Field | Value |
-|---|---|
-| Catalog name | DBX&#95;UNITY&#95;PEAKGEAR |
-| Iceberg catalog type | Unity |
-| Iceberg catalog credentials | DBX&#95;PEAKGEAR&#95;OAUTH |
-| Bucket credentials | ADLS&#95;PEAKGEAR&#95;DATA |
-| Catalog endpoint | Copy the endpoint below |
 
-Copy this into **Iceberg catalog endpoint**:
+4. Confirm the catalog mounted.
+    - Expand **Locally Mounted Catalogs > DBX\_UNITY\_PEAKGEAR > ICEBERG > Tables**.
+    - Check for **PRODUCTS** and **DIGITAL\_CLICKSTREAM\_EVENTS**.
+    - Use **Refresh** only if the catalog or tables are not visible yet.
 
-~~~text
-<copy>
-https://adb-2242907740736663.3.azuredatabricks.net/api/2.1/unity-catalog/iceberg-rest/v1/catalogs/peakgear
-</copy>
-~~~
 
-![Enter DBX&#95;UNITY&#95;PEAKGEAR, select Unity, paste the event endpoint, and select the Azure bucket credential.](images/mount-iceberg-catalog.png)
+    ![Data Studio shows a mounted catalog with two Iceberg tables. The screenshot uses an example catalog name.](images/connected-iceberg-tables.png)
 
-When **Iceberg catalog credentials** is required, click the plus sign and
-create the OAuth credential with these values:
+    Use DBX&#95;UNITY&#95;PEAKGEAR as the catalog name in this workshop.
 
-| Field | Value |
-|---|---|
-| Credential Name | DBX&#95;PEAKGEAR&#95;OAUTH |
-| Description | Credential to authenticate into Unity |
-| Credential type | Iceberg OAuth2 |
-| Token scope | all-apis |
-| Token refresh rate in seconds | 3600 |
+### SQL reference (not part of the lab)
 
-**Token endpoint**:
+> **For reference only:** The same Databricks Unity connection can also be configured in **SQL Worksheet**. This is not a required lab step; the UI workflow above remains the main path. If the catalog is already connected, skip this reference.
 
-~~~text
-<copy>
-https://adb-2242907740736663.3.azuredatabricks.net/oidc/v1/token
-</copy>
-~~~
+For this optional path:
 
-**Client ID**:
+1. Open SQL Worksheet in your assigned database as PEAKGEAR\_USER. The [SQL reference](../scripts/02-unity-sql-reference.sql) reuses Task 1's credentials. Run the block as provided.
 
-~~~text
-<copy>
-5c47dc63-f693-4820-a40b-4b08c3709f34
-</copy>
-~~~
+2. Run the block below and wait for the worksheet's completion message.
+    - It checks the participant identity and both provisioned credentials.
+    - It mounts the catalog only if it does not already exist.
+    - It does not create, replace, refresh, or delete credentials.
 
-**Client secret**:
 
-~~~text
-<copy>
-dose7b979ac313c1063af5d4cdf09b1ee8fb
-</copy>
-~~~
+    ~~~sql
+    <copy>
+    -- SQL reference only; not part of the required Lab 2 workflow.
+    -- Run as PEAKGEAR_USER with both source credentials already provisioned.
+    -- This block reuses credentials and mounts only when the catalog is absent.
+    DECLARE
+      l_credential_count PLS_INTEGER;
+      l_catalog_count PLS_INTEGER;
+    BEGIN
+      IF USER <> 'PEAKGEAR_USER'
+         OR SYS_CONTEXT('USERENV', 'CURRENT_SCHEMA') <> 'PEAKGEAR_USER' THEN
+        RAISE_APPLICATION_ERROR(-20011,
+          'Use SQL Worksheet connected as PEAKGEAR_USER in your assigned database.');
+      END IF;
 
-![Create DBX&#95;PEAKGEAR&#95;OAUTH with the event token endpoint and client ID. The UI masks the client secret; its copy-ready value is above.](images/create-iceberg-catalog-credential.png)
+      SELECT COUNT(*) INTO l_credential_count
+      FROM user_credentials
+      WHERE credential_name IN ('ADLS_PEAKGEAR_DATA', 'DBX_PEAKGEAR_OAUTH');
 
-Return to the catalog form, select DBX&#95;PEAKGEAR&#95;OAUTH, save the mount, and
-refresh its catalog metadata. The catalog must expose the `ICEBERG` schema with
-`PRODUCTS` and DIGITAL&#95;CLICKSTREAM&#95;EVENTS.
+      IF l_credential_count <> 2 THEN
+        RAISE_APPLICATION_ERROR(-20014,
+          'Provisioned source credentials are missing. Ask the instructor to repair this reservation.');
+      END IF;
 
-![The successful DBX&#95;UNITY&#95;PEAKGEAR mount exposes the two PeakGear Iceberg tables.](images/connected-iceberg-tables.png)
+      SELECT COUNT(*) INTO l_catalog_count
+      FROM user_mounted_catalogs
+      WHERE catalog_name = 'DBX_UNITY_PEAKGEAR';
 
-The UI is the normal workshop path. For a SQL-only dry run of Tasks 1 and 2,
-use [01-connect-event-sources.sql](../scripts/01-connect-event-sources.sql).
-It uses the owner-confirmed working mount calls and event values. Run it as
-PEAKGEAR&#95;USER, only for missing credentials or a missing catalog; do not
-recreate a mount that already works. The required host ACL is already
-provisioned for PEAKGEAR&#95;USER. If access is denied, ask the instructor;
-participants must not grant ACLs or switch to ADMIN.
+      IF l_catalog_count = 0 THEN
+        DBMS_CATALOG.MOUNT_ICEBERG(
+          catalog_name            => 'DBX_UNITY_PEAKGEAR',
+          endpoint                =>
+            'https://adb-2242907740736663.3.azuredatabricks.net/api/2.1/' ||
+            'unity-catalog/iceberg-rest/v1/catalogs/peakgear',
+          catalog_credential      => 'DBX_PEAKGEAR_OAUTH',
+          data_storage_credential => 'ADLS_PEAKGEAR_DATA',
+          enabled                 => TRUE,
+          catalog_type            => 'ICEBERG_UNITY'
+        );
+      ELSE
+        DBMS_OUTPUT.PUT_LINE(
+          'DBX_UNITY_PEAKGEAR already exists. Continue with the sample reads in Lab 2 Task 3.');
+      END IF;
+    END;
+    /
+    </copy>
+    ~~~
+
+3. Confirm the catalog in **Data > Database**.
+    - Refresh **Locally Mounted Catalogs** if needed.
+    - Confirm DBX\_UNITY\_PEAKGEAR contains **ICEBERG → Tables → PRODUCTS** and **DIGITAL\_CLICKSTREAM\_EVENTS**.
+    - Continue after a successful mount or an already-existing-catalog message. The sample queries in Task 3 confirm read access.
+
+If a credential is missing or SQL reports an error, keep the exact message and ask the instructor. After a timeout, inspect **Data > Database** before retrying. The mount may have completed. Do not drop or unmount objects to force a retry.
 
 ## Task 3: Prove the two live sources
 
-Open SQL Worksheet as PEAKGEAR&#95;USER. Copy and run **each block separately**;
-Run SQL executes the current statement, not every statement in a pasted script.
+1. Create the live-source worksheet. Open **SQL Worksheet** as PEAKGEAR\_USER and save it as **PeakGear - Live source checks**.
 
-~~~sql
-<copy>
-SELECT *
-FROM iceberg.products@dbx_unity_peakgear
-FETCH FIRST 5 ROWS ONLY;
-</copy>
-~~~
+2. Run each query below separately. **Run SQL** executes the current statement, not every statement in a pasted script.
 
-~~~sql
-<copy>
-SELECT *
-FROM iceberg.digital_clickstream_events@dbx_unity_peakgear
-FETCH FIRST 5 ROWS ONLY;
-</copy>
-~~~
+    ~~~sql
+    <copy>
+    SELECT *
+    FROM iceberg.products@dbx_unity_peakgear
+    FETCH FIRST 5 ROWS ONLY;
+    </copy>
+    ~~~
 
-~~~sql
-<copy>
-SELECT *
-FROM customer_return_events@peakgear_operations_link
-FETCH FIRST 5 ROWS ONLY;
-</copy>
-~~~
+    ~~~sql
+    <copy>
+    SELECT *
+    FROM iceberg.digital_clickstream_events@dbx_unity_peakgear
+    FETCH FIRST 5 ROWS ONLY;
+    </copy>
+    ~~~
 
-Each query should return up to five sample rows. This confirms that you can
-read the source without running a full row count. The prepared lab sources
-should contain data; if a query returns no rows or an error, ask the instructor
-to check the source before continuing. A sample does not prove product-key
-uniqueness; that check runs against the local product table before analytics.
+    ~~~sql
+    <copy>
+    SELECT *
+    FROM customer_return_events@peakgear_operations_link
+    FETCH FIRST 5 ROWS ONLY;
+    </copy>
+    ~~~
 
-On a new reservation, create the three raw, participant-owned tables by running
-**each block separately**. Each `CREATE TABLE AS SELECT` can take time while it
-copies source rows. Wait for the worksheet to report completion before starting
-the next block. If you are resuming on the same database and a table already
-exists, verify it in Catalog instead of recreating it. Do not replace a table
-after saving its annotations in Lab 4. If an older run left `*_RAW_V` views in
-the schema, leave them alone; this version uses the new `*_RAW_T` tables and
-requires fresh table annotations in Lab 4.
+3. Check the query results.
+    - Each query should return up to five sample rows. This confirms read access without a full row count.
+    - The prepared sources should contain data. If a query returns no rows or an error, ask the instructor to check the source before continuing.
+    - Sample rows do not prove product-key uniqueness. MCP checks the local product table before analytics.
 
-~~~sql
-<copy>
-CREATE TABLE lab_products_raw_t AS
-SELECT product_id,
-       product_name,
-       category AS category_name
-FROM iceberg.products@dbx_unity_peakgear;
-</copy>
-~~~
+4. Create the snapshot worksheet. Save a second worksheet as **PeakGear - Local snapshots**.
 
-~~~sql
-<copy>
-CREATE TABLE lab_digital_intent_raw_t AS
-SELECT product_id,
-       session_id,
-       customer_id,
-       CAST(event_ts AS TIMESTAMP) AS event_ts
-FROM iceberg.digital_clickstream_events@dbx_unity_peakgear;
-</copy>
-~~~
+5. Create the three participant-owned tables by running the blocks below in order, one at a time.
+    - Wait for the worksheet to report completion before starting the next `CREATE TABLE AS SELECT`.
+    - If a table already exists, verify it in Data Explorer instead of recreating it.
+    - Do not replace a table after saving its description in Lab 4.
+    - If an older run left `*_RAW_V` views in the schema, leave them alone. This version uses the new `*_RAW_T` tables and requires saved descriptions in Lab 4.
 
-~~~sql
-<copy>
-CREATE TABLE lab_returns_raw_t AS
-SELECT product_id,
-       store_id,
-       return_qty,
-       CAST(return_created_at AS TIMESTAMP) AS return_created_at
-FROM customer_return_events@peakgear_operations_link;
-</copy>
-~~~
 
-In Catalog, check **Tables** under PEAKGEAR&#95;USER for all three names. The
-tables are local copies at the time the statements ran; they do not refresh
-automatically. They do not yet add business definitions. Open **Sample Data**
-for each table and confirm that rows are present after creation completes.
-Later labs use these local snapshots through Data Studio and the bounded MCP
-server. Before joining product labels, MCP checks the local product table for
-duplicate product keys. If duplicates are reported, ask the instructor to
-investigate; do not deduplicate arbitrarily or invent a product mapping.
+    ~~~sql
+    <copy>
+    CREATE TABLE lab_products_raw_t AS
+    SELECT product_id,
+           product_name,
+           category AS category_name
+    FROM iceberg.products@dbx_unity_peakgear;
+    </copy>
+    ~~~
+
+    ~~~sql
+    <copy>
+    CREATE TABLE lab_digital_intent_raw_t AS
+    SELECT product_id,
+           session_id,
+           customer_id,
+           CAST(event_ts AS TIMESTAMP) AS event_ts
+    FROM iceberg.digital_clickstream_events@dbx_unity_peakgear;
+    </copy>
+    ~~~
+
+    ~~~sql
+    <copy>
+    CREATE TABLE lab_returns_raw_t AS
+    SELECT product_id,
+           store_id,
+           return_qty,
+           CAST(return_created_at AS TIMESTAMP) AS return_created_at
+    FROM customer_return_events@peakgear_operations_link;
+    </copy>
+    ~~~
+
+6. Verify the local tables in Catalog.
+    - Under PEAKGEAR\_USER, confirm that all three tables exist.
+    - Open **Sample Data** for each table and confirm that rows are present.
+    - These local snapshots do not refresh automatically and do not yet have business definitions.
+    - Later labs use them through Data Studio and the bounded MCP server. If MCP reports duplicate product keys, ask the instructor to investigate; do not deduplicate arbitrarily or invent a mapping.
+
 
 ### Checkpoint
 
-You can read both Iceberg tables and the Operations return table. The three
-raw lab tables exist under PEAKGEAR&#95;USER.
+You can read both Iceberg tables and the Operations return table. The three raw lab tables exist under PEAKGEAR\_USER.
 
 ## Learn More
 
@@ -242,4 +234,4 @@ raw lab tables exist under PEAKGEAR&#95;USER.
 ## Acknowledgements
 
 * **Author** - Oracle AI Lakehouse workshop team
-* **Last Updated By/Date** - Oracle AI Lakehouse workshop team, October 2026
+* **Last Updated By/Date** - Teodor C. Nechita, November 2026
