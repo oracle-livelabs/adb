@@ -1,4 +1,4 @@
-# Lab 1: Sign in as PEAKGEAR\_USER
+# Lab 1: Sign in as PEAKGEAR&#95;USER
 
 Estimated Time: 5 minutes
 
@@ -111,8 +111,8 @@ In this lab, you will:
 
     ~~~sql
     <copy>
-    SELECT USER AS database\_user,
-           SYS\_CONTEXT('USERENV', 'CURRENT\_SCHEMA') AS current\_schema
+    SELECT USER AS database_user,
+           SYS_CONTEXT('USERENV', 'CURRENT_SCHEMA') AS current_schema
     FROM dual;
     </copy>
     ~~~

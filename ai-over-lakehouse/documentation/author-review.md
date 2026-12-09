@@ -71,21 +71,17 @@ participant to create, edit, or validate an AI profile.
 - [ ] Lab 2 reads up to five rows from each remote source before local raw-table
   creation; no full source count or data-caching exercise is present. Table
   creation completes and Sample Data shows rows for all three local tables.
-- [ ] The default AI profile produces non-empty descriptions and tags for the
-  table and every column; an editable dialog or pre-existing tags alone are not
-  proof that fresh AI Enrichment succeeded.
+- [ ] AI Enrichment suggests descriptions for the three raw tables. For each
+  table, use the prepared description if essential rules are missing or misleading.
 - [ ] Codex `adp_get_connection_info` confirms the reserved database URL,
   `PEAKGEAR_USER`, a ready session, and the expected JSON response adapter.
 - [ ] The raw question receives an appropriately cautious answer.
-- [ ] Lab 4 saves reviewed descriptions and tags for all three raw tables,
-  including the product-name and join-key column definitions; the metadata is
-  visible in Data > Database > table > Overview. Older Lab 4 screenshots are
-  explicitly labelled as using the earlier Catalog navigation.
-- [ ] Useful generated descriptions/tags remain. Only incorrect or missing
-  business rules are edited; arbitrary tag-name equality or 28 annotation rows
-  are not pass criteria. Verify the simple ranking and AV workflow with these
-  minimally edited annotations, including repeated event PRODUCT_ID values.
-- [ ] Lab 5 reuses the Lab 4 annotations without repeating AI Enrichment.
+- [ ] Lab 4 saves reviewed descriptions for all three raw tables. Confirm the
+  rules in Data > Database > Overview and in the database comment query.
+- [ ] Before enrichment, Codex stops on missing business definitions. After
+  saving descriptions, the same question returns named products and counts
+  for the actual snapshot month, with unattributed events reported separately.
+- [ ] Lab 5 uses the saved descriptions in the same Codex task.
 - [ ] Lab 5 contains the harder question, model requirements, AV creation,
   and final governed answer in order; there is no separate Lab 6.
 - [ ] The enriched simple answer uses product names from the reviewed product
@@ -126,11 +122,9 @@ participant to create, edit, or validate an AI profile.
 
 * The product-grain check must pass before joining labels or building a model;
   resolving duplicate reads must not mean arbitrarily deduplicating source data.
-* Confirm the Data Studio AI Enrichment dialog targets `ALTER TABLE` for each
-  local raw table. Lab 4 now has table-based entry, review, and saved-state
-  screenshots; they illustrate the UI but do not prove the target check or
-  exact contract completeness. Replace the remaining historical raw-question
-  and enriched-answer captures.
+* Confirm that the comment query returns the saved definitions for all
+  three tables and that the updated Starter Kit can also read a legacy
+  DESCRIPTION annotation when the corresponding comment is absent.
 * Local tables are snapshots; a new reservation dry run must validate the
   one-time copy duration, quota, and product-key uniqueness before analytics.
 * The current Data Studio labels for selecting provisioned credentials and

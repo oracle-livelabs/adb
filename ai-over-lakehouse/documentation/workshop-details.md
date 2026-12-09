@@ -43,7 +43,7 @@ database user, grants, source credentials, ORDS access, Operations link, network
 
 AI Enrichment is performed only in Lab 4 for all three raw tables: digital
 interactions, the product catalog, and operational returns. Lab 5 reuses the
-saved annotations to identify the governed-model gap, without repeating
+saved descriptions to identify the governed-model gap, without repeating
 enrichment, then creates or reuses and validates one Analytic View and answers the
 final question in the same lab.
 
@@ -84,7 +84,7 @@ After completing this workshop, participants can:
 * connect and inspect raw Iceberg and Oracle Operations sources;
 * create local snapshot tables so later analysis avoids repeated remote scans;
 * distinguish raw technical data from reviewed business metadata;
-* use Data Studio AI Enrichment to save descriptions and tags;
+* use Data Studio AI Enrichment to save descriptions;
 * use Codex through MCP to identify missing semantic requirements;
 * create or reuse and validate a governed Analytic View through Codex and MCP SQL; and
 * explain why the same business question yields a better answer after

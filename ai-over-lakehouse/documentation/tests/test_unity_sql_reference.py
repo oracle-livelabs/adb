@@ -2,6 +2,7 @@
 
 from pathlib import Path
 import re
+from textwrap import dedent
 import unittest
 
 
@@ -23,14 +24,14 @@ class UnitySqlReferenceTests(unittest.TestCase):
         self.assertIn("UI workflow above remains the main path", self.flat)
         self.assertIn("skip this reference", self.flat)
         self.assertIn("../scripts/02-unity-sql-reference.sql", self.reference)
-        blocks = re.findall(r"<copy>\n(.*?)\n</copy>", self.reference, re.S)
+        blocks = [dedent(block) for block in re.findall(r"<copy>\n(.*?)\n *</copy>", self.reference, re.S)]
         self.assertEqual(len(blocks), 1)
         self.assertTrue(blocks[0].rstrip().endswith("END;\n/"))
         self.assertIn("DBMS_CATALOG.MOUNT_ICEBERG(", blocks[0])
         self.assertEqual(blocks[0], self.sql.rstrip())
 
     def test_reference_reuses_credentials_without_secret_inputs_or_mutation(self):
-        self.assertIn("No credential values or placeholders are needed", self.flat)
+        self.assertIn("reuses Task 1's credentials", self.flat)
         for forbidden in ("CLIENT_ID", "CLIENT_SECRET", "CREATE_CREDENTIAL",
                           "CREATE_BEARER_TOKEN_CREDENTIAL", "DROP_CREDENTIAL",
                           "UPDATE_CREDENTIAL", "REFRESH_BEARER_TOKEN_CREDENTIAL"):
