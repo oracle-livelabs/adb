@@ -71,6 +71,7 @@ class WorkshopPackageTests(unittest.TestCase):
             "Ask Codex to build the model",
             "Ask the final business question",
         ])
+        self.assertIn("report their count for the same common month", text)
         self.assertFalse((ROOT / "governed-question" / "governed-question.md").exists())
 
     def test_local_table_contract_is_consistent_across_labs_and_runtime(self):
@@ -118,7 +119,6 @@ class WorkshopPackageTests(unittest.TestCase):
             "Aggregate digital events and returned quantities independently by product and month",
             "preserving keys present in either source",
             "latest shared completed calendar month",
-            "Report events without PRODUCT_ID separately for that same month",
             "Reconcile both measures to the local sources",
             "After a timeout, inspect whether the operation completed before retrying",
         ):
@@ -227,8 +227,8 @@ class WorkshopPackageTests(unittest.TestCase):
         for view in ("USER_TAB_COMMENTS", "USER_COL_COMMENTS"):
             self.assertIn(view, boundary)
             self.assertIn(view.lower(), enrichment)
-        for text in (boundary, enrichment):
-            self.assertNotRegex(text, r"(?i)\btags\b")
+        self.assertIn("Tags are optional.", " ".join(boundary.split()))
+        self.assertNotRegex(enrichment, r"(?i)\btags\b")
 
     def test_copied_commands_use_literal_underscores(self):
         for _, path in learner_pages():
