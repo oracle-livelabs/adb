@@ -61,7 +61,7 @@ In this lab, you will:
 
 
 2. Download the Starter Kit. Click
-    [**Download Here — PeakGear LiveLab Starter Kit (.zip)**](../downloads/peakgear-livelab-starter-kit.zip).
+    [**Download Here — PeakGear LiveLab Starter Kit (.zip)**](https://objectstorage.us-ashburn-1.oraclecloud.com/p/4Au3jJ-t8Wtw3LWyYsDMqQk2FdlXDvXCb1MYRS0J6P4QS-GCrv2YNOolWdtFMLZq/n/c4u04/b/livelabsfiles/o/peakgear-livelab-starter-kit.zip).
 
     - _**Important:** This kit does not contain the Codex installer. Codex must already be installed and set up on your PC._
 

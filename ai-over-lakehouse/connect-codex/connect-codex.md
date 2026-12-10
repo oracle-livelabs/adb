@@ -185,7 +185,8 @@ In this lab, you will:
 
     BOUNDARY
 
-    1. Check the connection silently
+    Check the connection silently
+
     At setup and before any other LiveLab call for a new business question
     or model build, call adp_get_connection_info. Continue only when
     service is ADP, adp_user is PEAKGEAR_USER, session_ready is true, and
@@ -196,6 +197,7 @@ In this lab, you will:
     must be restored.
 
     2. Use the current reservation
+
     Verify actual object names, types, and columns through LiveLab MCP.
     Limit reads to verified PEAKGEAR_USER objects and current-user metadata
     for those objects. Base every result on this reservation. Keep all
@@ -204,20 +206,21 @@ In this lab, you will:
     existing data requires separate authorization.
 
     3. Read the saved business definitions
+
     For each question or build, use adp_run_query to read the saved Data
     Studio descriptions for the relevant tables and columns. Read COMMENTS
     from USER_TAB_COMMENTS and USER_COL_COMMENTS. If a comment is absent,
-    look for the matching DESCRIPTION in USER_ANNOTATIONS_USAGE. Read the
-    saved descriptions again after I update them.
+    look for the matching DESCRIPTION in USER_ANNOTATIONS_USAGE. Tags are
+    optional. Read the saved descriptions again after I update them.
 
-    Use the reviewed descriptions to verify the metric, row grain, time window,
-    and join keys. Use reviewed table rules as the authority when generated
-    column text differs. If an essential definition is missing, name the exact
+    Use those descriptions to verify the metric, row grain, time window,
+    and join keys. If an essential definition is missing, name the exact
     table or column and the rule I need to save. Wait for that rule before
-    calculating figures. Apply the category default in section 5 when the
-    description leaves category handling open.
+    calculating figures. Missing tags, optional wording, or a missing
+    category convention alone are fine.
 
     4. Answer the product-interest question
+
     When I ask "Which products are customers interested in right now?",
     read the saved definitions first. Once they support the calculation,
     use adp_run_query with read-only SQL for both the metadata and ranking.
@@ -234,6 +237,7 @@ In this lab, you will:
     when the snapshot is historical.
 
     5. Require an Analytic View for category recommendations
+
     Answer category prioritization that balances customer interest with
     returns only through a suitable, validated Analytic View covering both
     measures, the category-to-product hierarchy, and the same completed month.
@@ -247,6 +251,7 @@ In this lab, you will:
     text null as separate buckets.
 
     6. Build the model only when I explicitly ask
+
     Read the saved descriptions for digital events, products, and returns
     using section 3. Reuse a suitable existing AV and its dependencies.
     Create only missing objects in PEAKGEAR_USER. Use adp_run_query for
@@ -261,8 +266,7 @@ In this lab, you will:
 
     Use one AV with product-to-category and month hierarchies and two SUM
     measures: digital event count and returned units. Compare the latest
-    shared completed calendar month. Report events without PRODUCT_ID
-    separately for that same month. Keep event counts and returned units
+    shared completed calendar month. Keep event counts and returned units
     as distinct measures. Use category rows for recommendations and product
     rows for drill-down. Keep detail rows separate from All-level totals.
 
