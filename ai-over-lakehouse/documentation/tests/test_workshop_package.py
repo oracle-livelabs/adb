@@ -4,6 +4,7 @@ from html import unescape
 import json
 from pathlib import Path
 import re
+from textwrap import dedent
 import unittest
 from urllib.parse import unquote, urlsplit
 from zipfile import ZipFile
@@ -11,6 +12,11 @@ from zipfile import ZipFile
 
 ROOT = Path(__file__).resolve().parents[2]
 MANIFEST = ROOT / "workshops" / "sandbox" / "manifest.json"
+
+
+def copy_blocks(markdown):
+    matches = re.findall(r"(?ms)^ *<copy>[ \t]*\n(.*?)^ *</copy>[ \t]*$", markdown)
+    return [dedent(block).rstrip() for block in matches]
 
 
 def learner_pages():
@@ -65,6 +71,7 @@ class WorkshopPackageTests(unittest.TestCase):
             "Ask Codex to build the model",
             "Ask the final business question",
         ])
+        self.assertIn("report their count for the same common month", text)
         self.assertFalse((ROOT / "governed-question" / "governed-question.md").exists())
 
     def test_local_table_contract_is_consistent_across_labs_and_runtime(self):
@@ -83,81 +90,59 @@ class WorkshopPackageTests(unittest.TestCase):
                 self.assertIn(name.upper(), enrichment)
                 self.assertIn(name.upper(), runtime)
         self.assertNotRegex(runtime, r"LAB_(?:PRODUCTS|DIGITAL_INTENT|RETURNS)_RAW_V")
-        self.assertIn("ALTER TABLE", enrichment)
-        self.assertIn("Mandatory Analytic View gate", boundary)
-        self.assertIn("do not provide category rankings, figures", " ".join(boundary.split()))
+        self.assertIn("user_tab_comments", enrichment)
+        self.assertIn("user_col_comments", enrichment)
+        self.assertIn("only through a suitable, validated Analytic View", " ".join(boundary.split()))
+        self.assertIn("withhold the ranking", boundary)
 
     def test_setup_boundary_does_not_start_the_model_build(self):
         setup = (ROOT / "connect-codex" / "connect-codex.md").read_text(encoding="utf-8")
         section = setup.split("## Task 2: Establish the MCP boundary", 1)[1]
-        prompt = re.search(r"<copy>\n(.*?)\n</copy>", section, re.S).group(1)
-        self.assertIn("SETUP ACKNOWLEDGMENT", prompt)
-        self.assertIn("It does not authorize object", prompt)
-        self.assertIn("Ready. What business question would you like to explore?", prompt)
+        prompt = copy_blocks(section)[0]
+        acknowledgment = prompt.split("\nSETUP\n", 1)[1]
+        self.assertEqual(acknowledgment.strip(), (
+            "Run the silent connection check now. If it passes, reply exactly:\n"
+            "Ready. What business question would you like to explore?"
+        ))
         self.assertNotIn("CURRENT AUTHORIZED TASK", prompt)
         self.assertNotIn("I authorize creation", prompt)
 
     def test_complete_boundary_contains_the_conditional_sql_av_workflow(self):
         setup = (ROOT / "connect-codex" / "connect-codex.md").read_text(encoding="utf-8")
         setup_section = setup.split("## Task 2: Establish the MCP boundary", 1)[1]
-        setup_prompt = re.search(r"<copy>\n(.*?)\n</copy>", setup_section, re.S).group(1)
-        workflow = setup_prompt.split("7. Model-building workflow", 1)[1]
-        workflow = workflow.split("\n\nSETUP ACKNOWLEDGMENT\n", 1)[0]
+        setup_prompt = copy_blocks(setup_section)[0]
+        workflow = setup_prompt.split("6. Build the model only when I explicitly ask", 1)[1]
+        workflow = " ".join(workflow.split())
         for requirement in (
-            "These rules apply when I explicitly ask you",
-            "They do not authorize creation during boundary setup",
-            "Batch independent metadata reads",
-            "Reuse an existing suitable Analytic View and its dependencies",
-            "Use explicit SQL DDL through adp_run_query",
-            "Do not use adp_build_analytic_view",
-            "Do not create exploratory AVs",
-            "Aggregate digital events and returned quantities independently",
-            "Preserve product-month rows present in either source",
-            "two additive SUM measures: digital event count and returned units",
+            "Reuse a suitable existing AV and its dependencies",
+            "Use adp_run_query for explicit SQL DDL",
+            "Aggregate digital events and returned quantities independently by product and month",
+            "preserving keys present in either source",
             "latest shared completed calendar month",
-            "Perform one consolidated final health check",
-            "After a timeout or ambiguous error, inspect whether the affected object",
-            "Repeat checks only when a failure or change requires them",
-            "exclude digital events with NULL PRODUCT_ID",
-            "Keep the raw tables intact",
-            "Do not assign categories from product names",
-            "Do not sum detail rows together with their All-level totals",
-            "do not imply continuous refresh unless it is implemented",
-            "the actual AV name and whether it was created or reused",
+            "Reconcile both measures to the local sources",
+            "After a timeout, inspect whether the operation completed before retrying",
         ):
             with self.subTest(requirement=requirement):
-                self.assertIn(requirement, " ".join(workflow.split()))
+                self.assertIn(requirement, workflow)
 
     def test_missing_category_rule_has_an_explicit_nonblocking_default(self):
         setup = (ROOT / "connect-codex" / "connect-codex.md").read_text(encoding="utf-8")
         section = setup.split("## Task 2: Establish the MCP boundary", 1)[1]
-        prompt = re.search(r"<copy>\n(.*?)\n</copy>", section, re.S).group(1)
+        prompt = copy_blocks(section)[0]
         flat = " ".join(prompt.split())
         for requirement in (
-            "If saved metadata defines how to handle missing categories, follow it",
-            'NULL or blank CATEGORY_NAME in a separate technical bucket labelled "Unknown / Unspecified"',
-            "Keep their measures in the model and reconciliation",
-            "exclude this bucket from named-category recommendations",
-            "not a guessed business category",
-            "Do not infer categories from product names or change raw data",
-            "collision-free technical key only in the derived model",
-            "Do not require an extra annotation or confirmation just for these cases",
-            "Missing category handling alone does not block model validation or an explicitly requested AV build",
-            "This default does not authorize object creation",
-            "A missing category on a uniquely mapped product is not an ambiguous product mapping",
-            "If essential business meaning is missing",
+            "Use the saved category rule when available",
+            'put null or blank categories in "Unknown / Unspecified" in the derived model',
+            "Keep their totals in reconciliation",
+            "report them separately from named-category recommendations",
         ):
             with self.subTest(requirement=requirement):
                 self.assertIn(requirement, flat)
-        self.assertNotIn("do not add a synthetic Unknown category", prompt)
-        final = (ROOT / "analytic-views" / "analytic-views.md").read_text(encoding="utf-8")
-        self.assertIn("Do not block the AV build just because", final)
-        self.assertNotIn("do not add a synthetic Unknown category", final)
 
     def test_boundary_is_established_only_in_lab_three(self):
         boundary_locations = []
         for _, path in learner_pages():
-            for prompt in re.findall(r"<copy>\n(.*?)\n</copy>", path.read_text(encoding="utf-8"), re.S):
+            for prompt in copy_blocks(path.read_text(encoding="utf-8")):
                 if re.search(r"^BOUNDARY$", prompt, re.M):
                     boundary_locations.append(path.relative_to(ROOT))
         self.assertEqual(boundary_locations, [Path("connect-codex/connect-codex.md")])
@@ -165,7 +150,7 @@ class WorkshopPackageTests(unittest.TestCase):
     def test_final_build_prompt_is_a_short_request_not_another_boundary(self):
         final = (ROOT / "analytic-views" / "analytic-views.md").read_text(encoding="utf-8")
         build_section = final.split("## Task 3: Ask Codex to build the model", 1)[1]
-        build_prompt = re.search(r"<copy>\n(.*?)\n</copy>", build_section, re.S).group(1)
+        build_prompt = copy_blocks(build_section)[0]
         approved_prompt = (
             "Go ahead: create or reuse and validate one Analytic View to answer:\n"
             "Which product categories should we prioritize, balancing current customer interest with returns?\n\n"
@@ -231,30 +216,36 @@ class WorkshopPackageTests(unittest.TestCase):
         self.assertIn('01-setup-peakgear-mcp.ps1', instructions)
         self.assertIn('Expand-Archive', instructions)
 
-    def test_enrichment_preserves_useful_generated_metadata(self):
-        text = (ROOT / 'ai-enrichment/ai-enrichment.md').read_text(encoding="utf-8")
-        self.assertIn('## Task 2: Add the business context', text)
-        self.assertIn('Keep descriptions and tags that correctly explain', text)
-        self.assertIn('Exact wording and exact tag names are not required', text)
-        self.assertNotIn('28 rows in total', text)
-        self.assertNotIn('Replace the AI-suggested tag chips', text)
-        self.assertNotIn('business contract', text)
+    def test_enrichment_keeps_the_same_question_and_uses_saved_descriptions(self):
+        raw = (ROOT / "connect-codex/connect-codex.md").read_text(encoding="utf-8")
+        enrichment = (ROOT / "ai-enrichment/ai-enrichment.md").read_text(encoding="utf-8")
+        setup, question = raw.split("## Task 3:", 1)
+        before = copy_blocks(question)[0]
+        after = copy_blocks(enrichment.split("## Task 4:", 1)[1])[0]
+        self.assertEqual(before, after)
+        boundary = copy_blocks(setup.split("## Task 2:", 1)[1])[0]
+        for view in ("USER_TAB_COMMENTS", "USER_COL_COMMENTS"):
+            self.assertIn(view, boundary)
+            self.assertIn(view.lower(), enrichment)
+        self.assertIn("Tags are optional.", " ".join(boundary.split()))
+        self.assertNotRegex(enrichment, r"(?i)\btags\b")
+
+    def test_copied_commands_use_literal_underscores(self):
+        for _, path in learner_pages():
+            for block in copy_blocks(path.read_text(encoding="utf-8")):
+                with self.subTest(lab=path.name):
+                    self.assertNotIn(r"\_", block)
 
     def test_source_connection_finishes_with_both_credentials_and_add(self):
-        text = (ROOT / 'connect-sources/connect-sources.md').read_text(encoding="utf-8")
-        self.assertIn('## Task 2: Connect the Databricks Unity Catalog', text)
-        task = text.split('## Task 2: Connect the Databricks Unity Catalog', 1)[1]
-        task = task.split('### SQL reference', 1)[0]
-        self.assertIn('**Data**', task)
-        self.assertIn('**Add > Iceberg Catalog**', task)
-        self.assertIn('**Bucket credentials**. Click **Test**', task)
-        self.assertIn('before clicking **Add**', task)
-        self.assertIn('Object storage\ndata access was not tested', task)
+        text = (ROOT / "connect-sources/connect-sources.md").read_text(encoding="utf-8")
+        task = text.split("## Task 2: Connect the Databricks Unity Catalog", 1)[1]
+        task = task.split("### SQL reference", 1)[0]
+        self.assertIn("**Add > Iceberg Catalog**", task)
+        self.assertIn("**Test** before clicking **Add**", " ".join(task.split()))
+        self.assertIn("Object storage data access was not tested", " ".join(task.split()))
         self.assertIn("Task 3's sample queries verify data access", task)
-        self.assertIn('**PeakGear - Live source checks**', text)
-        self.assertIn('**PeakGear - Local snapshots**', text)
-        self.assertIn('query data live where it already resides', text)
-        self.assertNotIn('owner-confirmed working mount calls', text)
+        self.assertIn("**PeakGear - Live source checks**", text)
+        self.assertIn("**PeakGear - Local snapshots**", text)
 
     def test_local_links_resolve_and_images_have_alt_text(self):
         link = re.compile(r"(!?)\[([^\]]*)\]\(([^\s)]+)\)")

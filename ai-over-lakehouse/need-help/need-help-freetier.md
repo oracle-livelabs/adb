@@ -56,7 +56,12 @@ If setup reports that password storage failed, retain the error and ask the inst
 
 ### AI Enrichment errors
 
-If AI Enrichment reports invalid or missing column tags, retain the exact message and selected table name for the instructor. The instructor verifies the provisioned AI profile; restarting local MCP does not repair enrichment. Keep the dialog's existing data until the error is understood. After a save timeout or connection error, check Catalog for your edits before retrying: some annotations may already have been saved.
+If AI Enrichment generation fails, capture the error and the table name
+for the instructor. You can use the **Description** edit control in the
+table's **Overview** to save the prepared description from Lab 4.
+After a save timeout or connection error, reopen the table in **Data >
+Database** and check **Description** before retrying. Use the query in
+Lab 4, Task 3 to verify that the descriptions are saved in your database.
 
 ## How to Format Your Support Email Request
 
