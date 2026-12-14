@@ -18,7 +18,7 @@ In this lab, you will:
 ### Prerequisites
 
 - An available Oracle Autonomous AI Database instance.
-- Log in as the ADMIN user in SQL Developer.
+- Log in to SQL Developer as the ADMIN user.
 
 ## Task 1: Create an ASH Workload
 

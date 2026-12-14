@@ -20,7 +20,7 @@ In this lab, you will:
 
 - You have completed the previous labs to provision an Oracle Autonomous AI Database.
 - Oracle SQL Developer Desktop is installed on your computer.
-- You have created an SQL Developer connection to the Autonomous AI Database using the Cloud Wallet. Use the previous SQL Developer lab if you need to create the connection.
+- Log in to SQL Developer as the ADMIN user using the Cloud Wallet. Use the previous SQL Developer lab if you need to create the connection.
 - You have permission to query `V$SQL` and run `DBMS_XPLAN.DISPLAY_CURSOR`.
 - You have permission to run `DBMS_SQLDIAG.REPORT_SQL`.
 - Use a non-production schema. The sample table is removed during cleanup.
@@ -29,7 +29,7 @@ In this lab, you will:
 
 ## Task 1: Check Required Access
 
-1. Open SQL Developer Desktop and connect to the Autonomous AI Database.
+1. Open SQL Developer Desktop and connect to the Autonomous AI Database as ADMIN.
 
 2. Verify that the SQL diagnostic report function is available.
 
@@ -57,11 +57,45 @@ Confirm that the queries return results. If either query fails, ask your databas
 
 ## Task 2: Create the Workshop SQL_ID
 
-1. Download and run [Create the SQL Health Check workload](files/sql-health-check-workload.sql) in a SQL Developer worksheet connected to a non-production schema.
+1. In SQL Developer as ADMIN, run the following workload script in the non-production schema. It creates `ADB_SQLDEV_ORDERS`, gathers optimizer statistics, and runs a tagged SQL statement.
 
-2. The script creates the `ADB_SQLDEV_ORDERS` table, gathers optimizer statistics, and runs a tagged SQL statement.
+    ```sql
+    <copy>
+    BEGIN
+      EXECUTE IMMEDIATE 'DROP TABLE adb_sqldev_orders PURGE';
+    EXCEPTION
+      WHEN OTHERS THEN
+        IF SQLCODE != -942 THEN RAISE; END IF;
+    END;
+    /
+    
+    CREATE TABLE adb_sqldev_orders AS
+    SELECT LEVEL AS order_id,
+           MOD(LEVEL, 50) AS customer_id,
+           ROUND(DBMS_RANDOM.VALUE(10, 5000), 2) AS order_total,
+           TRUNC(SYSDATE) - MOD(LEVEL, 365) AS order_date,
+           DBMS_RANDOM.STRING('A', 40) AS notes
+    FROM   dual
+    CONNECT BY LEVEL <= 50000;
+    
+    BEGIN
+      DBMS_STATS.GATHER_TABLE_STATS(USER, 'ADB_SQLDEV_ORDERS');
+    END;
+    /
+    
+    SELECT /* ADB_SQLDEV_HEALTH_TARGET */ /*+ MONITOR */
+           customer_id,
+           COUNT(*) AS order_count,
+           ROUND(SUM(LN(order_total)), 2) AS total_work
+    FROM   adb_sqldev_orders
+    WHERE  order_date >= TRUNC(SYSDATE) - 180
+    GROUP  BY customer_id
+    ORDER  BY total_work DESC
+    FETCH FIRST 10 ROWS ONLY;
+    </copy>
+    ```
 
-3. Search `V$SQL` for the unique comment tag and record the SQL_ID, child number, plan hash value, execution count, and last active time.
+2. Search `V$SQL` for the unique comment tag and record the SQL_ID, child number, plan hash value, execution count, and last active time.
 
     ```sql
     <copy>
@@ -78,9 +112,9 @@ Confirm that the queries return results. If either query fails, ask your databas
     </copy>
     ```
 
-4. Confirm that the selected SQL_ID belongs to the tagged statement. If more than one row is returned, choose the row with the most recent `LAST_ACTIVE_TIME`.
+3. Confirm that the selected SQL_ID belongs to the tagged statement. If more than one row is returned, choose the row with the most recent `LAST_ACTIVE_TIME`.
 
-5. Replace `<replace_with_sql_id>` in the following query and review the plan before generating the report.
+4. Replace `<replace_with_sql_id>` in the following query and review the plan before generating the report.
 
     ```sql
     <copy>
@@ -96,15 +130,41 @@ Record the plan hash value and any access paths, predicates, or optimizer notes 
 
 ## Task 3: Create the SQL Health Check Report
 
-1. Download [Create the SQL Health Check report](files/generate-sql-health-check-report.sql), and open it in the same SQL Developer connection.
+1. In the same SQL Developer connection, use the following inline report script. Replace `REPLACE_WITH_SQL_ID` with the SQL_ID recorded in Task 2, and set `SPOOL` to a local folder that exists.
 
-2. Replace `REPLACE_WITH_SQL_ID` with the SQL_ID recorded in Task 2.
+2. Run the script below with **Run Script** or press **F5**. Do not use **Run Statement**, because the `SPOOL` commands must run in script mode.
 
-3. Replace the `SPOOL` path with a local folder that exists on your computer. For example, use `C:\LiveLabsNew\sql_health_check_report.html`.
+    ```sql
+    <copy>
+    SET LONG 50000000
+    SET LONGCHUNKSIZE 32767
+    SET PAGESIZE 0
+    SET LINESIZE 32767
+    SET TRIMSPOOL ON
+    SET FEEDBACK OFF
+    SET HEADING OFF
+    SET VERIFY OFF
+    
+    VARIABLE report CLOB
+    
+    BEGIN
+      :report := DBMS_SQLDIAG.REPORT_SQL(
+        sql_id    => 'REPLACE_WITH_SQL_ID',
+        directory => NULL,
+        level     => 'ALL');
+    END;
+    /
+    
+    SPOOL C:\LiveLabsNew\sql_health_check_report.html REPLACE
+    PRINT report
+    SPOOL OFF
+    
+    SET FEEDBACK ON
+    SET HEADING ON
+    </copy>
+    ```
 
-4. Run the script with **Run Script** or press **F5**. Do not use **Run Statement**, because the `SPOOL` commands must run in script mode.
-
-5. Open the generated HTML file and confirm that the report header contains the same SQL_ID that you recorded in Task 2.
+3. Open the generated HTML file and confirm that the report header contains the same SQL_ID that you recorded in Task 2.
 
 > **Note:** If the report is empty or shows a different SQL_ID, confirm the SQL_ID and child cursor, rerun the tagged workload, and run the script again.
 
@@ -124,7 +184,7 @@ Keep the HTML report, the SQL_ID query results, the plan output, and the workloa
 
 ## Task 5: Clean Up
 
-1. Download and run [Clean up the SQL Health Check workload](files/cleanup-sql-health-check-workload.sql).
+1. Run the cleanup block below in SQL Developer as ADMIN.
 
 2. Remove the generated HTML report from your local folder if it is no longer needed.
 
@@ -146,4 +206,4 @@ You may now **proceed to the next lab**.
 
 - **Authors** - Shilpa Sharma, Principal User Assistance Developer
 - **Contributors** - Nigel Bayliss, Product Management Architect
-- **Last Updated By/Date** - Shilpa Sharma, September 2026
+- **Last Updated By/Date** - Shilpa Sharma, December 2026

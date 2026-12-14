@@ -17,7 +17,7 @@ In this lab, you will:
 ### Prerequisites
 
 - An available Oracle Autonomous AI Database instance.
-- The database administrator username and password.
+- The ADMIN database username and password. Use these credentials to sign in to the SQL Developer connection after you create it.
 - Permission to download the database wallet.
 
 ## Task 1: Install or Start SQL Developer
@@ -85,7 +85,7 @@ In this lab, you will:
 2. In the **New / Select Database Connection** dialog, enter the following values:
 
     - **Name:** Enter a descriptive connection name, such as `admin_high`.
-    - **Username:** Enter `ADMIN`, or another authorized database username.
+    - **Username:** Enter `ADMIN`.
     - **Password:** Enter the password for the database user.
     - **Connection Type:** Select **Cloud Wallet**.
     - **Configuration File:** Click **Browse**, and then select the downloaded wallet ZIP file.
@@ -113,4 +113,4 @@ You may now **proceed to the next lab**.
 
 - **Authors** - Shilpa Sharma, Principal User Assistance Developer
 - **Contributors** - Nigel Bayliss, Product Management Architect
-- **Last Updated By/Date** - Shilpa Sharma, September 2026
+- **Last Updated By/Date** - Shilpa Sharma, December 2026

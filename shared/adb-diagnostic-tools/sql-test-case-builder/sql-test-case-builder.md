@@ -17,7 +17,7 @@ In this lab, you will:
 
 ### Prerequisites
 
-- SQL Developer Desktop.
+- Log in to SQL Developer Desktop as the ADMIN user.
 - A database account with the `ADVISOR` role, access to `V$SQL` and `V$SQL_TESTCASES`, and read/write access to `SQL_TCB_DIR`.
 - For the transfer task, access to an Object Storage bucket where you can create a read/write pre-authenticated request.
 - The setup block drops and recreates `LL_TCB_ORDERS`. Run it only in your lab schema.

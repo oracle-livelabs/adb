@@ -196,7 +196,7 @@ Please [proceed to the next lab](#next).
 ## Acknowledgements
 
 - **Author:** - Lauran K. Serhal, Consulting User Assistance Developer
-- **Last Updated By/Date:** - Lauran K. Serhal, March 2025
+- **Last Updated By/Date** - Shilpa Sharma, December 2026
 - **Built with Blocks**
 
 

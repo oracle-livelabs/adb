@@ -20,7 +20,7 @@ In this lab, you will:
 
 - You have completed the previous labs to provision an Oracle Autonomous AI Database.
 - You can sign in to the OCI Console and open the Autonomous AI Database details page.
-- You can use SQL Developer as ADMIN to run the sample workload.
+- Log in to SQL Developer as the ADMIN user to run the sample workload.
 - You have permission to open Performance Hub for the Autonomous AI Database instance.
 
 ## Task 1: Create a Performance Hub Workload

@@ -18,7 +18,7 @@ In this lab, you will:
 
 - An available Oracle Autonomous AI Database instance.
 - Completion of the earlier Introduction to Performance Hub lab in the same Autonomous AI Database, with `LL_PH_ORDERS` created in the `ADMIN` schema.
-- Log in as the `ADMIN` user in SQL Developer.
+- Log in to SQL Developer as the `ADMIN` user.
 
 ## Task 1: Review the SQL Monitor Report
 
