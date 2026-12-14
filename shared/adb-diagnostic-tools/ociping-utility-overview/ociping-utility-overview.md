@@ -41,10 +41,30 @@ The demonstration is provided as an overview. Commands and connection values sho
 
 Download the RWP*Load Simulator package for the client operating system and architecture from the [RWP*Load Simulator releases page](https://github.com/oracle/rwloadsim/releases). The demonstration uses a Linux client.
 
-## Documentation
+## Command Line Example
 
-- [OCIPing documentation](https://oracle.github.io/rwloadsim/refman/ociping.html) describes usage and available options.
-- [MOS Note 3008087.1: How to measure network latency for Oracle Database applications in OCI](https://support.oracle.com/support/?anchorId=&kmContentId=3008087&page=sptemplate&sptemplate=km-article) provides additional background.
+For ADB-S, expect SQL round-trip times of approximately 0.3 to 0.6 milliseconds when the compute instance and Autonomous AI Database are co-located. Treat this as a reference range for that topology.
+
+Run OCIPing from a terminal. Replace the placeholders with your connection details. By omitting the password, OCIPing prompts you to enter it:
+
+```bash
+./ociping -l username@tns_entry_name
+```
+
+By default, OCIPing runs for one minute. It reports each round-trip time in milliseconds, followed by the elapsed time in seconds. At the end, it displays summary statistics. The sample below shows the output format; it came from an Oracle Database 19c environment and is not an ADB-S measurement to compare with the range above.
+
+```text
+RWP*OCIPing Release 3.0.6.1 Production on Tue, 12 Sep 2023 14:10:31 UTC
+Connected default database to:
+Oracle Database 19c Enterprise Edition Release 19.0.0.0.0 - Production
+0.020 0.0
+0.016 1.0
+0.018 2.0
+…
+0.013 58.0
+0.016 59.0
+ociping (ms) mean=0.014, stddev=0.002, min=0.010, max=0.020
+```
 
 ## Understanding the Results
 
@@ -69,10 +89,15 @@ Save the output and include it with an Oracle Support request when requested. In
 
 Do not include passwords, wallet contents, private keys, or other credentials in an evidence bundle.
 
+## Documentation
+
+- [OCIPing documentation](https://oracle.github.io/rwloadsim/refman/ociping.html) describes usage and available options.
+- [MOS Note 3008087.1: How to measure network latency for Oracle Database applications in OCI](https://support.oracle.com/support/?anchorId=&kmContentId=3008087&page=sptemplate&sptemplate=km-article) provides additional background.
+
 You may now **proceed to the next lab**.
 
 ## Acknowledgements
 
 - **Authors** - Shilpa Sharma, Principal User Assistance Developer
 - **Contributors** - Nigel Bayliss, Product Management Architect
-- **Last Updated By/Date** - Shilpa Sharma, September 2026
+- **Last Updated By/Date** - Shilpa Sharma, December 2026

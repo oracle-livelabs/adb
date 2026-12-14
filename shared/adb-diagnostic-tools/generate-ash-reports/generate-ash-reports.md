@@ -18,17 +18,65 @@ In this lab, you will:
 ### Prerequisites
 
 - An available Oracle Autonomous AI Database instance.
-- Access to SQL Developer, SQLcl, or SQL*Plus.
-- Permission to query `V$SQL` and run `DBMS_WORKLOAD_REPOSITORY.ASH_REPORT_HTML`.
-- Permission to open Performance Hub for the Autonomous AI Database instance.
+- Log in as the ADMIN user in SQL Developer.
 
 ## Task 1: Create an ASH Workload
 
-1. Download and run [Create the ASH workload](files/create-ash-workload.sql) in a non-production schema. The script creates sample customer and order data and gathers optimizer statistics.
+1. In SQL Developer as ADMIN, run the setup script below. It recreates the demonstration tables and gathers optimizer statistics. Run it only in this lab database.
+
+    ```sql
+    <copy>
+    BEGIN
+      EXECUTE IMMEDIATE 'DROP TABLE ll_ash_orders PURGE';
+    EXCEPTION
+      WHEN OTHERS THEN
+        IF SQLCODE != -942 THEN RAISE; END IF;
+    END;
+    /
+
+    BEGIN
+      EXECUTE IMMEDIATE 'DROP TABLE ll_ash_customers PURGE';
+    EXCEPTION
+      WHEN OTHERS THEN
+        IF SQLCODE != -942 THEN RAISE; END IF;
+    END;
+    /
+
+    CREATE TABLE ll_ash_customers AS
+    SELECT LEVEL AS customer_id,
+           CASE MOD(LEVEL, 5)
+             WHEN 0 THEN 'NORTHEAST'
+             WHEN 1 THEN 'SOUTHEAST'
+             WHEN 2 THEN 'MIDWEST'
+             WHEN 3 THEN 'SOUTHWEST'
+             ELSE 'WEST'
+           END AS region
+    FROM dual
+    CONNECT BY LEVEL <= 50000;
+
+    CREATE TABLE ll_ash_orders AS
+    SELECT MOD(LEVEL - 1, 50000) + 1 AS customer_id,
+           TRUNC(SYSDATE) - MOD(LEVEL, 730) AS order_date,
+           CASE MOD(LEVEL, 3)
+             WHEN 0 THEN 'NEW'
+             WHEN 1 THEN 'SHIPPED'
+             ELSE 'CLOSED'
+           END AS order_status,
+           ROUND(25 + DBMS_RANDOM.VALUE(0, 5000), 2) AS order_total
+    FROM dual
+    CONNECT BY LEVEL <= 600000;
+
+    BEGIN
+      DBMS_STATS.GATHER_TABLE_STATS(USER, 'LL_ASH_CUSTOMERS');
+      DBMS_STATS.GATHER_TABLE_STATS(USER, 'LL_ASH_ORDERS');
+    END;
+    /
+    </copy>
+    ```
 
     ![Create the ASH demonstration objects](images/create-ash-demo-objects.png " ")
 
-2. Run the workload query included in the script. The row multiplier helps the query run long enough to produce several ASH samples, while the `LL_ASH_TARGET` comment makes the statement easy to identify later.
+2. Run the workload query below. The row multiplier helps the query run long enough to produce several ASH samples, while the `LL_ASH_TARGET` comment makes the statement easy to identify later.
 
     ```sql
     <copy>
@@ -52,7 +100,7 @@ In this lab, you will:
 
     > **Note:** If the query finishes too quickly, run it again and increase the multiplier from 100 to 200.
 
-3. Download and run [Find the workload SQL ID](files/find-ash-sql-id.sql) immediately after the workload query. Record the returned SQL ID for use later in the lab.
+3. Run the query below immediately after the workload query. Record the returned SQL ID for use later in the lab.
 
     ```sql
     <copy>
@@ -130,14 +178,26 @@ In this lab, you will:
 
 ## Task 3: Generate an HTML ASH Report
 
-1. Download [Generate the HTML ASH report](files/generate-ash-report.sql).
+1. Replace `REPLACE_WITH_SQL_ID` with the SQL ID recorded in Task 1.
 
-2. Open the script and replace `REPLACE_WITH_SQL_ID` with the SQL ID recorded in Task 1.
-
-3. Run the script from SQL*Plus or SQLcl. The `SPOOL` command writes the report to `ash_report.html` in the current directory.
+2. Run the following script in SQL Developer using **Run Script** or **F5**. Run it soon after the workload so the report interval includes the activity.
 
     ```sql
     <copy>
+    SET ECHO OFF FEEDBACK OFF VERIFY OFF HEADING OFF PAGESIZE 0
+    SET LINESIZE 32767 TRIMSPOOL ON LONG 1000000 LONGCHUNKSIZE 32767
+
+    VARIABLE l_dbid NUMBER
+    VARIABLE l_inst_num NUMBER
+
+    BEGIN
+      SELECT dbid INTO :l_dbid FROM v$database;
+      SELECT instance_number INTO :l_inst_num FROM v$instance;
+    END;
+    /
+
+    SPOOL ash_report.html
+
     SELECT output
     FROM TABLE(DBMS_WORKLOAD_REPOSITORY.ASH_REPORT_HTML(
       l_dbid     => :l_dbid,
@@ -145,11 +205,12 @@ In this lab, you will:
       l_btime    => SYSDATE - (15 / 1440),
       l_etime    => SYSDATE,
       l_sql_id   => 'REPLACE_WITH_SQL_ID'));
+
+    SPOOL OFF
     </copy>
     ```
 
-4. Open `ash_report.html` in a browser and confirm that it covers the workload interval and SQL ID.
-
+3. Open `ash_report.html` in a browser and confirm that it covers the workload interval and SQL ID.
 ## Task 4: Prepare the Report
 
 A useful ASH report enables another engineer to understand the execution without rerunning the workload. Review the report for the following information:
@@ -163,7 +224,7 @@ A useful ASH report enables another engineer to understand the execution without
 
 ## Task 5: Clean Up
 
-When you finish the lab, download and run [Clean up the ASH workload](files/cleanup-ash-workload.sql).
+When you finish the lab, run the following cleanup script in the same lab database.
 
 ```sql
 <copy>
@@ -178,4 +239,4 @@ You may now **proceed to the next lab**.
 
 - **Authors** - Shilpa Sharma, Principal User Assistance Developer
 - **Contributors** - Nigel Bayliss, Product Management Architect
-- **Last Updated By/Date** - Shilpa Sharma, September 2026
+- **Last Updated By/Date** - Shilpa Sharma, December 2026
