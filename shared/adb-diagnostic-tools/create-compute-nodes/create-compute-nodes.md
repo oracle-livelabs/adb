@@ -45,7 +45,7 @@ Estimated Time: 10 minutes
 
 7. In the **No SSH access** dialog, click **Yes, create instance anyway**.
 
-    > **Note:** Creating an instance without an SSH key means that you cannot connect to it using SSH. Use this option only when SSH access is not required or another access method is configured.
+    > **Note:** For the purposes of this lab, we are creating this compute instance to demonstrate how it can be monitored; you do not need to connect to it using SSH. Without an SSH key, you cannot connect to the instance using SSH, so use this option only when SSH access is not required or another access method is configured.
 
 8. You can review the provisioning progress on the **Work requests** page.
 
@@ -55,4 +55,4 @@ You may now **proceed to the next lab**.
 
 - **Authors** - Shilpa Sharma, Principal User Assistance Developer
 - **Contributors** - Nigel Bayliss, Product Management Architect
-- **Last Updated By/Date** - Shilpa Sharma, September 2026
+- **Last Updated By/Date** - Shilpa Sharma, December 2026

@@ -27,7 +27,7 @@ In this lab, you will:
 
 1. Open a SQL Worksheet for a non-production schema.
 
-2. Download and open the [Performance Hub workload SQL script](files/performance-hub-workload.sql). Run the first section to recreate the `LL_PH_ORDERS` table and gather optimizer statistics.
+2. Run the following script to recreate the demonstration table and gather optimizer statistics.
 
     ```sql
     <copy>
@@ -62,18 +62,20 @@ In this lab, you will:
     ```sql
     <copy>
     SELECT /* LL_PERFORMANCE_HUB_TARGET */
-           customer_id,
+           a.customer_id,
            COUNT(*) AS order_count,
-           ROUND(SUM(LN(order_total)), 2) AS total_work
-    FROM   ll_ph_orders
-    WHERE  order_date >= TRUNC(SYSDATE) - 180
-    GROUP  BY customer_id
+           ROUND(SUM(LN(a.order_total)), 2) AS total_work
+    FROM   ll_ph_orders a, ll_ph_orders b
+    WHERE  a.order_date >= TRUNC(SYSDATE) - 180
+    AND    b.customer_id = 30
+    AND    a.customer_id <= b.customer_id
+    GROUP  BY a.customer_id
     ORDER  BY total_work DESC
     FETCH FIRST 10 ROWS ONLY;
     </copy>
     ```
 
-    ![Run the tagged workload query](images/run-workload-query.png " ")
+
 
     > **Note:** If the query finishes too quickly, run it two or three times. Ensure that the selected Performance Hub time range includes this workload activity.
 
@@ -135,4 +137,4 @@ You may now **proceed to the next lab**.
 
 - **Authors** - Shilpa Sharma, Principal User Assistance Developer
 - **Contributors** - Nigel Bayliss, Product Management Architect
-- **Last Updated By/Date** - Shilpa Sharma, September 2026
+- **Last Updated By/Date** - Shilpa Sharma, December 2026

@@ -21,11 +21,13 @@ END;
 /
 
 SELECT /* LL_PERFORMANCE_HUB_TARGET */
-       customer_id,
+       a.customer_id,
        COUNT(*) AS order_count,
-       ROUND(SUM(LN(order_total)), 2) AS total_work
-FROM   ll_ph_orders
-WHERE  order_date >= TRUNC(SYSDATE) - 180
-GROUP  BY customer_id
+       ROUND(SUM(LN(a.order_total)), 2) AS total_work
+FROM   ll_ph_orders a, ll_ph_orders b
+WHERE  a.order_date >= TRUNC(SYSDATE) - 180
+AND    b.customer_id = 30
+AND    a.customer_id <= b.customer_id
+GROUP  BY a.customer_id
 ORDER  BY total_work DESC
 FETCH FIRST 10 ROWS ONLY;
