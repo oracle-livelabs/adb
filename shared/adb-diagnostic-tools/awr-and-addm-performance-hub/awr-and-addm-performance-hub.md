@@ -1,119 +1,107 @@
-# Use AWR and ADDM in Performance Hub
+# Analyze Database Performance with AWR and ADDM
 
-## Introduction
+## Context
 
-Automatic Workload Repository (AWR) stores historical performance snapshots. Automatic Database Diagnostic Monitor (ADDM) analyzes AWR data and presents findings and recommendations. In this lab, you capture a quiet AWR baseline, run a small test workload, capture a second AWR report, and use ADDM to analyze the same interval in Performance Hub.
+In this lab, you will use AWR to capture database activity before and after a test workload, then use ADDM to analyze the same interval. You will review the report, findings, and recommendation, and compare what each tool shows about the workload.
 
 Estimated Time: 25 minutes
 
 ### Objectives
 
-In this lab, you will:
+By the end of this lab, you will be able to:
 
-- Capture an AWR report before the test workload.
-- Create a safe, repeatable workload that can be viewed in Performance Hub.
-- Capture a second AWR report after the workload.
-- Run an ADDM task for the workload interval.
-- Compare the before and after AWR reports with the ADDM findings.
+- Capture manual AWR snapshots before and after a workload.
+- Generate and review an AWR report for the same interval.
+- Review ADDM findings, impact, and recommendation for the interval.
+- Compare AWR observations with ADDM's analysis.
 
 ### Prerequisites
 
-- You have completed the previous labs to provision an Oracle Autonomous AI Database.
-- You can sign in to the OCI Console and open the Autonomous AI Database details page.
-- You have access to Database Actions or SQL Worksheet to run the sample workload.
-- You have permission to open Performance Hub and run an ADDM task.
-- Use a non-production database. The sample table is removed during cleanup.
-
-> **Note:** If **Run ADDM Task** or the **Reports** menu is not available, ask your database administrator to enable the required diagnostics access. Menu labels can vary by database version; choose the option labelled **AWR** or **Automatic Workload Repository**.
+- An Autonomous Database instance with Performance Hub and the `ll_ph_orders` table available.
+- SQL Developer configured to connect to the instance.
+- Log in to SQL Developer as the ADMIN user.
 
 ## AWR and ADDM in This Lab
 
 | Tool | What it provides | How you use it here |
 | --- | --- | --- |
-| AWR | Historical snapshots of database activity and workload statistics. | Capture a quiet baseline report and a second report that includes the test workload. |
-| ADDM | A diagnosis of AWR data, including findings, impact, and recommendations. | Analyze the after-workload interval and review the recommended next steps. |
+| AWR | Historical snapshots of database activity and workload statistics. | Capture before and after snapshots, then generate an AWR report for the workload interval. |
+| ADDM | A diagnosis of AWR data, including findings, impact, and recommendations. | Analyze the same interval and review the findings and recommendation alongside the AWR report. |
 
-## Task 1: Capture a Baseline AWR Report
+## Task 1: Capture an AWR Snapshot
 
-Capture the baseline before you run the test SQL.
+An AWR report uses before and after snapshots to define the reporting period. The database takes snapshots automatically every hour by default. To capture a specific workload or test period, take manual snapshots.
 
-1. Open the OCI Console, open the Autonomous AI Database details page, and click **Performance Hub**.
+In the SQL Developer session, note the current time and run the following statement. Record the snapshot ID returned:
 
-2. In **Quick Select**, choose a recent time range that does not include the test workload. Confirm that the **Activity Summary** shows at least two **AWR Snapshot** markers.
+```sql
+<copy>
+select dbms_workload_repository.create_snapshot() from dual;
+</copy>
+```
 
-3. Open the **Reports** menu and choose **Automatic Workload Repository** or **AWR**.
+## Task 2: Run a Test Workload
 
-4. Select the earlier and later snapshot that define the quiet period, and download the report as `awr_before_workload.html`.
+Run the following PL/SQL block in SQL Developer as ADMIN to generate the workload:
 
-5. Record the report name, begin snapshot, end snapshot, and time range. These values are the baseline for comparison after the workload.
+```sql
+<copy>
+DECLARE
+  n NUMBER;
+  v NUMBER;
+BEGIN
+  FOR n IN 1..5
+  LOOP
+    SELECT /* LL_PERFORMANCE_HUB_TARGET_2 */
+           ROUND(SUM(LN(a.order_total)), 2) AS total_work
+    INTO   v
+    FROM   ll_ph_orders a, ll_ph_orders b
+    WHERE  a.order_date >= TRUNC(SYSDATE) - 180
+    AND    b.customer_id = 5
+    AND    a.customer_id <= b.customer_id;
+  END LOOP;
+END;
+/
+</copy>
+```
 
-> **Note:** An AWR report compares two snapshots. If two suitable snapshots are not available, wait for another snapshot or select the most recent quiet pair before continuing.
+## Task 3: Capture a Second AWR Snapshot
 
-## Task 2: Create a Test Workload
+After the workload finishes, run the same snapshot statement again in the SQL Developer session. Note the current time and record the snapshot ID returned:
 
-1. Open Database Actions or SQL Worksheet for a non-production schema.
+```sql
+<copy>
+select dbms_workload_repository.create_snapshot() from dual;
+</copy>
+```
 
-2. Download and run the [AWR and ADDM workload script](files/awr-and-addm-workload.sql). The script creates a demonstration table and gathers optimizer statistics.
+## Task 4: Generate and Download an AWR Report
 
-3. Run the tagged query in the script. The `LL_AWR_ADDM_TARGET` comment makes the statement easy to identify in Performance Hub.
+1. Open **Performance Hub** for the Autonomous Database instance. Select **Reports**, then **Automatic Workload Repository**. Choose the before and after snapshots using the times or snapshot IDs you recorded.
 
-    ```sql
-    <copy>
-    SELECT /* LL_AWR_ADDM_TARGET */
-           customer_group,
-           COUNT(*) AS order_count,
-           ROUND(SUM(LN(order_total)), 2) AS total_work
-    FROM   ll_awr_addm_orders
-    JOIN   (SELECT LEVEL AS n FROM dual CONNECT BY LEVEL <= 50)
-           multiplier ON 1 = 1
-    WHERE  order_date >= TRUNC(SYSDATE) - 90
-    GROUP  BY customer_group
-    ORDER  BY total_work DESC;
-    </copy>
-    ```
+   ![Performance Hub Reports menu with Automatic Workload Repository selected](files/awr-report-menu.png)
 
-    > **Note:** If the query finishes before you can view it, run it two or three times. Do not increase the workload or run it on a production database.
+   ![AWR report form showing example start and end snapshots](files/awr-report-snapshot-selection.png)
 
-## Task 3: Capture an AWR Report After the Workload
+2. Download and view the HTML report.
 
-1. Return to **Performance Hub** after the workload query finishes. Use **Quick Select** or a custom time range that includes the workload.
+## Task 5: View ADDM for the Same Workload Period
 
-2. Review the **Activity Summary** and note the database load, CPU, User I/O, wait activity, and the time at which the workload ran.
+1. In **Performance Hub**, click **ADDM** and choose a task name from the drop-down list. Confirm that the task includes a snapshot ID you recorded and at least one finding. In the example shown, the initial snapshot ID is 173; your snapshot ID will likely be different.
 
-3. Locate an **AWR Snapshot** marker after the workload. If a suitable ending snapshot is not available, wait for the next snapshot before continuing.
+   ![ADDM task showing the analysis period, findings, and Top SQL Statements entry](files/addm-task-findings.png)
 
-4. Open the **Reports** menu and choose **Automatic Workload Repository** or **AWR**.
+2. Click **Top SQL Statements** to view the findings.
 
-5. Select a begin snapshot before the workload and an end snapshot after the workload. Download the report as `awr_after_workload.html`.
+Record the finding that contributed the most database time and ADDM's recommendation. Treat the recommendation as a diagnostic lead, and validate it before making changes.
 
-6. Record the report name, begin snapshot, end snapshot, and time range. Compare `awr_after_workload.html` with `awr_before_workload.html`.
-
-Record the largest change in database load, CPU, wait class, or SQL activity between the two reports.
-
-## Task 4: Run ADDM for the Same Activity
-
-1. Click the **ADDM** tab and keep the same time range used for `awr_after_workload.html`.
-
-2. Click **Run ADDM Task**.
-
-3. Choose one option in the dialog:
-
-    - **Capture and analyze current performance** if the workload is still running.
-    - **Analyze past performance** if the workload has completed and the required AWR snapshots are available.
-
-4. Click **Run ADDM** and wait for the task to complete. If the task is still processing, check the status message and return to the ADDM tab later.
-
-5. Open the completed ADDM task from the result or from the AWR Snapshot marker. Review the top finding, estimated impact, recommendation, and analysis period.
-
-Record the finding that contributed the most database time and the recommendation that ADDM provides. Treat the recommendation as a diagnostic lead and validate it before making changes.
-
-## Task 5: Compare the Results
+## Task 6: Compare the Results
 
 Use the same workload interval for both tools and complete the comparison below.
 
 | Question | Your observation |
 | --- | --- |
-| What workload peak or wait class changed between the AWR reports? |  |
+| What workload peak or wait class changed between the before and after snapshots in the AWR report? |  |
 | Which SQL or activity was most visible after the workload? |  |
 | What was the top ADDM finding and its estimated impact? |  |
 | What recommendation did ADDM provide? |  |
@@ -121,20 +109,10 @@ Use the same workload interval for both tools and complete the comparison below.
 
 AWR shows what happened during the selected interval. ADDM uses that historical evidence to explain the main performance contributors and suggest next steps.
 
-## Task 6: Clean Up
-
-When you finish the lab, run the [cleanup script](files/cleanup-awr-and-addm-workload.sql).
-
-```sql
-<copy>
-DROP TABLE ll_awr_addm_orders PURGE;
-</copy>
-```
-
 You may now **proceed to the next lab**.
 
 ## Acknowledgements
 
 - **Authors** - Shilpa Sharma, Principal User Assistance Developer
 - **Contributors** - Nigel Bayliss, Product Management Architect
-- **Last Updated By/Date** - Shilpa Sharma, September 2026
+- **Last Updated By/Date** - Shilpa Sharma, December 2026
