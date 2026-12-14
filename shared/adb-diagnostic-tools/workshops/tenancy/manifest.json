@@ -97,6 +97,11 @@
             "filename": "../../generate-sql-tuning-advisor-report/generate-sql-tuning-advisor-report.md"
         },
         {
+            "title": "Generate a SQL Test Case for Oracle Support",
+            "description": "Create, verify, and transfer a SQL Test Case Builder package for Oracle Support",
+            "type": "tenancy",
+            "filename": "../../sql-test-case-builder/sql-test-case-builder.md"
+        },        {
             "title": "OCIPing Utility Overview",
             "description": "Understand OCIPing network latency diagnostics and supporting resources",
             "type": "tenancy",
