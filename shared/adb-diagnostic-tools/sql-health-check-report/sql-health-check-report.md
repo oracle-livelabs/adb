@@ -23,7 +23,7 @@ In this lab, you will:
 - Log in to SQL Developer as the ADMIN user using the Cloud Wallet. Use the previous SQL Developer lab if you need to create the connection.
 - You have permission to query `V$SQL` and run `DBMS_XPLAN.DISPLAY_CURSOR`.
 - You have permission to run `DBMS_SQLDIAG.REPORT_SQL`.
-- Use a non-production schema. The sample table is removed during cleanup.
+- Use a non-production schema for the lab workload.
 
 > **Note:** The SQL Health Check report can contain SQL text, object names, and database metadata. Review the contents before sharing the HTML file.
 
@@ -181,24 +181,6 @@ Review the report and record the following information:
 | Related evidence | Correlate with SQL Monitor, AWR, ASH, or SQL Tuning Advisor results when available. |
 
 Keep the HTML report, the SQL_ID query results, the plan output, and the workload time window together if you need to share the evidence for follow-up analysis. Do not apply recommendations directly from the report without a separate change review.
-
-## Task 5: Clean Up
-
-1. Run the cleanup block below in SQL Developer as ADMIN.
-
-2. Remove the generated HTML report from your local folder if it is no longer needed.
-
-```sql
-<copy>
-BEGIN
-  EXECUTE IMMEDIATE 'DROP TABLE adb_sqldev_orders PURGE';
-EXCEPTION
-  WHEN OTHERS THEN
-    IF SQLCODE != -942 THEN RAISE; END IF;
-END;
-/
-</copy>
-```
 
 You may now **proceed to the next lab**.
 

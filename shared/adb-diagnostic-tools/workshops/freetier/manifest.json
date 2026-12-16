@@ -19,7 +19,7 @@
             "filename": "../../get-started-cloud-login/get-started-cloud-login.md"
         },
         {
-            "title": "Provision an Oracle Autonomous AI Database",
+            "title": "Provision Autonomous AI Database",
             "description": "Provision an Autonomous AI Database instance",
             "type": "freetier",
             "filename": "../../provision-autonomous-ai-database/provision-autonomous-ai-database.md"
@@ -43,8 +43,8 @@
             "filename": "../../generate-performance-hub-report/generate-performance-hub-report.md"
         },
         {
-            "title": "Use AWR and ADDM in Performance Hub",
-            "description": "Capture before and after AWR data and review ADDM findings in Performance Hub",
+            "title": "Analyze Database Performance with AWR and ADDM",
+            "description": "Capture AWR data before and after a test workload, then review ADDM findings and recommendations for the same interval",
             "type": "freetier",
             "filename": "../../awr-and-addm-performance-hub/awr-and-addm-performance-hub.md"
         },

@@ -2,7 +2,7 @@
 
 ## **About this Workshop**
 
-Autonomous Database automates many tasks to improve performance and address performance regressions, but some issues need further investigation. This LiveLab introduces diagnostic tools that help you characterize a performance problem, collect useful evidence, and work with Oracle Support to reach a resolution.
+Autonomous AI Database automates many tasks to improve performance and address performance regressions, but some issues need further investigation. This LiveLab introduces diagnostic tools that help you characterize a performance problem, collect useful evidence, and work with Oracle Support to reach a resolution.
 
 A structured process helps you avoid guesswork. Start with a specific, repeatable business function, SQL statement, or workload, even when performance seems poor throughout the application. Measuring the same workload before and after a change helps you assess fixes and workarounds. Review the evidence before changing configuration or adding ECPUs, and begin with high-level monitoring and the least intrusive tools.
 
@@ -34,7 +34,7 @@ Before using the diagnostic tools, review common configuration factors that can 
 
 - **Connection type:** TLS can have slightly lower latency than mTLS. Choose the connection type based on application requirements and customer preference. See [Connecting to an Autonomous AI Database instance](https://docs.oracle.com/en-us/iaas/autonomous-database-serverless/doc/connect-introduction.html).
 - **Frequent network roundtrips:** Applications that make many roundtrips can benefit from [TCP Fast Open (TFO)](https://docs.oracle.com/en/cloud/paas/autonomous-database/serverless/adbsb/low-latency-connections.html). Review availability-domain placement to help reduce connection latency.
-- **Client prefetch:** Check whether the client supports `CLIENT_PREFETCH_ROWS`. For Oracle clients older than RU 19.17, configure the prefetch size with the `<prefetch>` tag in `oraaccess.xml`. See [Autonomous Database initialization parameters](https://docs.oracle.com/en/cloud/paas/autonomous-database/serverless/adbsb/autonomous-initialization-parameters.html#GUID-0C788662-FAF6-44C5-9206-DED6A9020EC3).
+- **Client prefetch:** Check whether the client supports `CLIENT_PREFETCH_ROWS`. For Oracle clients older than RU 19.17, configure the prefetch size with the `<prefetch>` tag in `oraaccess.xml`. See [Autonomous AI Database initialization parameters](https://docs.oracle.com/en/cloud/paas/autonomous-database/serverless/adbsb/autonomous-initialization-parameters.html#GUID-0C788662-FAF6-44C5-9206-DED6A9020EC3).
 - **Database service:** Choose a service that fits the workload. `LOW` generally suits OLTP workloads; `TPURGENT` can be used when some parallel operations are needed; `HIGH` and `MEDIUM` generally suit bulk SQL and data warehouse workloads that benefit from parallel execution. See [Database service names](https://docs.oracle.com/en-us/iaas/autonomous-database-serverless/doc/predefined-database-services-names.html#ADBSB-GUID-610D50B3-A0F0-4059-B940-324E305C5F55).
 
 #### **Parallelism**
@@ -51,18 +51,18 @@ Start with Performance Hub, then choose a diagnostic tool based on what the init
 
 | Diagnostic Tool | When to Use It | What It Provides |
 | --- | --- | --- |
-| [**Autonomous Database Performance Hub**](https://docs.oracle.com/en/cloud/paas/autonomous-database/serverless/adbsb/performance-hub.html) | Characterize an issue and perform an initial investigation. If individual SQL statements are long-running, download a SQL Monitor report. | A central view of database performance, workload activity, SQL, waits, CPU, I/O, ASH, and ADDM recommendations. |
-| [**Automatic Workload Repository (AWR) Reports**](https://docs.oracle.com/en/database/oracle/oracle-database/23/tgdba/generating-automatic-workload-repository-reports.html) | Investigate a poorly performing workload, especially when CPU, I/O, or wait activity is high. Compare good and poor periods or like-for-like systems, and isolate the workload when possible. | Overall database health and load, workload and SQL data, and the statements consuming the most time or resources. |
-| [**ADDM (Automatic Database Diagnostic Monitor)**](https://docs.oracle.com/en/database/oracle/oracle-database/23/tgdba/automatic-database-diagnostic-monitor.html) | When root-cause analysis and recommendations are needed. | Analyzes AWR data and provides findings, impact, and corrective recommendations. |
-| [**Active Session History (ASH)**](https://docs.oracle.com/en/database/oracle/oracle-database/23/tgdba/analyzing-sampled-data.html) | Investigate transient issues and active workload behavior. | Session-level activity history for diagnosing waits, bottlenecks, and workload patterns. |
-| [**Instance Details (Middle-Tier Servers)**](https://docs.oracle.com/en/cloud/paas/oci-apm/observability-admin/view-instance-details.html) | Review application or middle-tier performance metrics. | CPU, memory, and other infrastructure metrics that can affect application performance. |
-| [**SQL Monitor Report**](https://docs.oracle.com/en/database/oracle/oracle-database/23/tgsql/monitoring-database-operations.html) | When AWR or Performance Hub identifies a poorly performing SQL statement. | Execution plan statistics, progress, waits, resource use, and runtime behavior for one SQL statement. |
-| [**SQL Tuning Advisor**](https://docs.oracle.com/en/database/oracle/oracle-database/23/tgsql/sql-tuning-advisor.html) | When AWR or Performance Hub identifies a poorly performing SQL statement or a suspected inefficient execution plan. | Test-executes a statement with a suspected poor execution plan and may identify a better plan. |
-| [**`DBMS_SQLDIAG.REPORT_SQL`**](https://docs.oracle.com/en/database/oracle/oracle-database/26/arpls/DBMS_SQLDIAG.html) | When AWR, ASH, ADDM, or Performance Hub identifies a poorly performing SQL statement. | Captures detailed optimizer statistics and schema information related to the SQL statement. It is similar to SQLHC and is built into the database. |
-| [**SQLHC (SQL Health Check)**](https://support.oracle.com/epmos/faces/DocumentDisplay?id=1366133.1%20%28My%20Oracle%20Support%29) | When AWR or Performance Hub identifies a poorly performing SQL statement and Oracle Support assistance is needed. | Collects optimizer, statistics, metadata, and execution-plan information for SQL diagnostics. |
-| [**OCIPING**](https://support.oracle.com/epmos/faces/DocumentDisplay?id=2064368.*) | When network latency between database clients and the database is suspected. | Measures SQL*Net/network latency and connectivity. |
-| **SQL Trace (advanced)** | For detailed performance information about a workload running through one database connection. | Isolates a connection's activity from other workloads to investigate a busy database. See [Perform SQL Tracing on Autonomous AI Database](https://docs.oracle.com/en-us/iaas/autonomous-database-serverless/doc/application-tracing.html). |
-| **SQL Test Case Builder (advanced)** | When a SQL execution plan must be reproduced in another environment, including for Oracle Support. | Captures schema information for a SQL statement so its execution plan can be reproduced. |
+| [**Autonomous AI Database Performance Hub**](https://docs.oracle.com/en/cloud/paas/autonomous-database/serverless/adbsb/autonomous-monitor-perf-hub.html) | Characterize an issue and perform an initial investigation. If individual SQL statements are long-running, download a SQL Monitor report. | A central view of database performance, workload activity, SQL, waits, CPU, I/O, ASH, and ADDM recommendations. |
+| [**Automatic Workload Repository (AWR) Reports**](https://docs.oracle.com/en/database/oracle/oracle-database/26/tgdba/awr-report-ui.html) | Investigate a poorly performing workload, especially when CPU, I/O, or wait activity is high. Compare good and poor periods or like-for-like systems, and isolate the workload when possible. | Overall database health and load, workload and SQL data, and the statements consuming the most time or resources. |
+| [**ADDM (Automatic Database Diagnostic Monitor)**](https://docs.oracle.com/en/database/oracle/oracle-database/26/tgdba/view-addm-data.html) | When root-cause analysis and recommendations are needed. | Analyzes AWR data and provides findings, impact, and corrective recommendations. |
+| [**Active Session History (ASH)**](https://docs.oracle.com/en/database/oracle/oracle-database/26/tgdba/analyzing-sampled-data.html) | Investigate transient issues and active workload behavior. | Session-level activity history for diagnosing waits, bottlenecks, and workload patterns. |
+| [**OCI Compute Instance Metrics**](https://docs.oracle.com/en-us/iaas/Content/Compute/References/computemetrics.htm) | Review application or compute-instance performance metrics. | CPU, memory, network, and storage metrics that can affect application performance. |
+| [**SQL Monitor Report**](https://docs.oracle.com/en/database/oracle/oracle-database/26/tgsql/monitoring-database-operations.html) | When AWR or Performance Hub identifies a poorly performing SQL statement. | Execution plan statistics, progress, waits, resource use, and runtime behavior for one SQL statement. |
+| [**SQL Tuning Advisor**](https://docs.oracle.com/en/database/oracle/oracle-database/26/tgsql/sql-tuning-advisor.html) | When AWR or Performance Hub identifies a poorly performing SQL statement or a suspected inefficient execution plan. | Test-executes a statement with a suspected poor execution plan and may identify a better plan. |
+| [**DBMS_SQLDIAG.REPORT_SQL**](https://docs.oracle.com/en/database/oracle/oracle-database/26/arpls/DBMS_SQLDIAG.html) | When AWR, ASH, ADDM, or Performance Hub identifies a poorly performing SQL statement. | Captures detailed optimizer statistics and schema information related to the SQL statement. It is similar to SQLHC and is built into the database. |
+| [**SQLHC (SQL Health Check)**](https://support.oracle.com/epmos/faces/DocumentDisplay?id=1366133.1) | When AWR or Performance Hub identifies a poorly performing SQL statement and Oracle Support assistance is needed. | Collects optimizer, statistics, metadata, and execution-plan information for SQL diagnostics. |
+| [**OCIPING**](https://oracle.github.io/rwloadsim/refman/ociping.html) | When network latency between database clients and the database is suspected. | Measures SQL*Net/network latency and connectivity. |
+| [**SQL Trace (advanced)**](https://docs.oracle.com/en/cloud/paas/autonomous-database/serverless/adbsb/application-tracing.html) | For detailed performance information about a workload running through one database connection. | Isolates a connection's activity from other workloads to investigate a busy database. |
+| [**SQL Test Case Builder (advanced)**](https://docs.oracle.com/en/database/oracle/oracle-database/26/admin/diagnosing-and-resolving-problems.html) | When a SQL execution plan must be reproduced in another environment, including for Oracle Support. | Captures schema information for a SQL statement so its execution plan can be reproduced. |
 
 Estimated Workshop Time: 3 hours
 
@@ -79,13 +79,11 @@ Estimated Workshop Time: 3 hours
 
 This workshop requires an Oracle Cloud account. You may use your existing account or create one in the following lab.
 
-**<i>Note: Oracle Analytics Cloud (OAC) is not available with Oracle Cloud Free Tier (Always Free), nor is it supported in Oracle LiveLabs Sandbox hosted environments. If you run this workshop using an Always Free database or LiveLabs Sandbox environment, you can view Labs 1 and 5 on provisioning and using OAC, and later practice these steps on Oracle Autonomous AI Databases in your organization's tenancy.</i>**
-
-Let's begin! If you need to create an account, please click **Get Started** in the **Contents** menu on the left. Otherwise, if you have an existing account, click **Lab 1: Provision Autonomous AI Database**.
+Let's begin! If you need to create an account, please click **Get Started** in the **Contents** menu on the left. Otherwise, if you have an existing account, click **Provision Autonomous AI Database**.
 
 ### **Learn More**
 
-* [Oracle Autonomous AI Database Serverless Documentation](https://docs.oracle.com/en/cloud/paas/autonomous-data-warehouse-cloud/index.html)
+* [Oracle Autonomous AI Database Serverless Documentation](https://docs.oracle.com/en/cloud/paas/autonomous-database/serverless/adbsb/index.html)
 
 ## **Acknowledgements**
 

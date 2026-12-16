@@ -222,17 +222,6 @@ A useful ASH report enables another engineer to understand the execution without
 | SQL identifiers | SQL statements contributing the most active sessions, including `LL_ASH_TARGET`. |
 | Sessions and users | Users, services, modules, or sessions associated with the activity. |
 
-## Task 5: Clean Up
-
-When you finish the lab, run the following cleanup script in the same lab database.
-
-```sql
-<copy>
-DROP TABLE ll_ash_orders PURGE;
-DROP TABLE ll_ash_customers PURGE;
-</copy>
-```
-
 You may now **proceed to the next lab**.
 
 ## Acknowledgements

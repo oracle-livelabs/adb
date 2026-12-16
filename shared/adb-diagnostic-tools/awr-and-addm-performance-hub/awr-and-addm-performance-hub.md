@@ -17,7 +17,7 @@ By the end of this lab, you will be able to:
 
 ### Prerequisites
 
-- An Autonomous Database instance with Performance Hub and the `ll_ph_orders` table available.
+- An Autonomous AI Database instance with Performance Hub and the `ll_ph_orders` table available.
 - SQL Developer configured to connect to the instance.
 - Log in to SQL Developer as the ADMIN user.
 
@@ -77,7 +77,7 @@ select dbms_workload_repository.create_snapshot() from dual;
 
 ## Task 4: Generate and Download an AWR Report
 
-1. Open **Performance Hub** for the Autonomous Database instance. Select **Reports**, then **Automatic Workload Repository**. Choose the before and after snapshots using the times or snapshot IDs you recorded.
+1. Open **Performance Hub** for the Autonomous AI Database instance. Select **Reports**, then **Automatic Workload Repository**. Choose the before and after snapshots using the times or snapshot IDs you recorded.
 
    ![Performance Hub Reports menu with Automatic Workload Repository selected](files/awr-report-menu.png)
 

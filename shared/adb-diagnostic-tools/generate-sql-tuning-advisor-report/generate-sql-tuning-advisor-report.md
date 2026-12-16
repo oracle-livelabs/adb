@@ -13,7 +13,6 @@ In this lab, you will:
 - Create and run a test SQL workload.
 - Generate a SQL Tuning Advisor report.
 - Save the report and attach it to an Oracle Support Service Request when needed.
-- Remove the lab table after completing the lab.
 
 ### Prerequisites
 
@@ -155,18 +154,6 @@ In this lab, you will:
 1. If you are collecting this report for an issue being investigated by Oracle Support, open the Service Request for that issue.
 
 2. Attach `SQL_Tuning_Advisor_Report.txt` to the Service Request. If you are completing this lab only for practice, retain the report locally; a new Service Request is not required.
-
-## Task 4: Clean Up
-
-1. When you finish, run the cleanup statement below in the same lab schema as ADMIN.
-
-    ```sql
-    <copy>
-    DROP TABLE ll_sta_orders;
-    </copy>
-    ```
-
-2. Remove the local report if you no longer need it.
 
 You may now **proceed to the next lab**.
 

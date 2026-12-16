@@ -1,5 +1,5 @@
 {
-    "workshoptitle": "Migrate Applications from Non-Oracle Databases to Autonomous Database",
+    "workshoptitle": "Migrate Applications from Non-Oracle Databases to Autonomous AI Database",
     "help": "livelabs-help-db_us@oracle.com",
     "include": {
         "adb-goto-service-body.md":"/common/building-blocks/tasks/adb/goto-service-body.md",
@@ -19,7 +19,7 @@
             "filename": "../../get-started-cloud-login/get-started-cloud-login.md"
         },
         {
-            "title": "Provision an Oracle Autonomous AI Database",
+            "title": "Provision Autonomous AI Database",
             "description": "Provision an Autonomous AI Database instance",
             "type": "tenancy",
             "filename": "../../provision-autonomous-ai-database/provision-autonomous-ai-database.md"
@@ -55,8 +55,8 @@
             "filename": "../../generate-sql-monitor-reports/generate-sql-monitor-reports.md"
         },
         {
-            "title": "Use AWR and ADDM in Performance Hub",
-            "description": "Capture before and after AWR data and review ADDM findings in Performance Hub",
+            "title": "Analyze Database Performance with AWR and ADDM",
+            "description": "Capture AWR data before and after a test workload, then review ADDM findings and recommendations for the same interval",
             "type": "tenancy",
             "filename": "../../awr-and-addm-performance-hub/awr-and-addm-performance-hub.md"
         },
@@ -73,8 +73,8 @@
             "filename": "../../translate-postgre-sql-statements-to-oracle-sql/translate-postgre-sql-statements-to-oracle-sql.md"
         },
         {
-            "title": "Lab 2: Run PostgreSQL statements in Autonomous Database",
-            "description":"Run PostgreSQL statements in Autonomous Database",
+            "title": "Lab 2: Run PostgreSQL statements in Autonomous AI Database",
+            "description":"Run PostgreSQL statements in Autonomous AI Database",
             "type": "tenancy",
             "filename": "../../run-postgre-sql-statements-in-adbs/run-postgre-sql-statements-in-adbs.md"
           },
