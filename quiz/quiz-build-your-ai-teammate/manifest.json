@@ -1,0 +1,10 @@
+{
+  "workshoptitle": "Build Your AI Teammate Quiz",
+  "tutorials": [
+    {
+      "title": "Build Your AI Teammate Quiz",
+      "description": "Check your understanding of agent tasks, tools, information sources, teamwork, human approval, and testing.",
+      "filename": "./quiz-adb.md"
+    }
+  ]
+}

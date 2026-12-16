@@ -1,0 +1,10 @@
+{
+  "workshoptitle": "Bring Your App Idea to Life Quiz",
+  "tutorials": [
+    {
+      "title": "Bring Your App Idea to Life Quiz",
+      "description": "Check your understanding of Oracle APEX app design, forms, reports, dynamic actions, AI-assisted development, and testing.",
+      "filename": "./quiz-adb.md"
+    }
+  ]
+}
