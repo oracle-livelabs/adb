@@ -48,7 +48,7 @@ Each tier gives the next team a useful starting point without repeating earlier 
 
 2. Review the architecture diagram to see how the three tiers support the story.
 
-    ![Alex builds the pipeline, Sam queries Bronze and Silver, and Mia asks questions of Gold](../assets/images/medallion-flow.svg)
+    ![Alex builds the pipeline, Sam queries Bronze and Silver, and Mia asks questions of Gold](../assets/images/medallion-flow.png)
   <details>
     <summary><strong>Expand for architecture details</strong></summary>
 
