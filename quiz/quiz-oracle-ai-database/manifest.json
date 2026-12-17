@@ -1,0 +1,10 @@
+{
+  "workshoptitle": "Oracle AI Database Quiz",
+  "tutorials": [
+    {
+      "title": "Oracle AI Database Quiz",
+      "description": "Check your understanding of tables, keys, SQL, JSON, data domains, and vector search.",
+      "filename": "./quiz-adb.md"
+    }
+  ]
+}
