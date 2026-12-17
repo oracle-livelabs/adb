@@ -1,6 +1,6 @@
 # Analyze Database Performance with AWR and ADDM
 
-## Context
+## Introduction
 
 In this lab, you will use AWR to capture database activity before and after a test workload, then use ADDM to analyze the same interval. You will review the report, findings, and recommendation, and compare what each tool shows about the workload.
 
@@ -79,9 +79,9 @@ select dbms_workload_repository.create_snapshot() from dual;
 
 1. Open **Performance Hub** for the Autonomous AI Database instance. Select **Reports**, then **Automatic Workload Repository**. Choose the before and after snapshots using the times or snapshot IDs you recorded.
 
-   ![Performance Hub Reports menu with Automatic Workload Repository selected](files/awr-report-menu.png)
+    ![Performance Hub Reports menu with Automatic Workload Repository selected](files/awr-report-menu.png)
 
-   ![AWR report form showing example start and end snapshots](files/awr-report-snapshot-selection.png)
+    ![AWR report form showing example start and end snapshots](files/awr-report-snapshot-selection.png)
 
 2. Download and view the HTML report.
 
@@ -89,7 +89,7 @@ select dbms_workload_repository.create_snapshot() from dual;
 
 1. In **Performance Hub**, click **ADDM** and choose a task name from the drop-down list. Confirm that the task includes a snapshot ID you recorded and at least one finding. In the example shown, the initial snapshot ID is 173; your snapshot ID will likely be different.
 
-   ![ADDM task showing the analysis period, findings, and Top SQL Statements entry](files/addm-task-findings.png)
+    ![ADDM task showing the analysis period, findings, and Top SQL Statements entry](files/addm-task-findings.png)
 
 2. Click **Top SQL Statements** to view the findings.
 

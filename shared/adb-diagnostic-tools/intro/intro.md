@@ -66,7 +66,7 @@ Start with Performance Hub, then choose a diagnostic tool based on what the init
 
 Estimated Workshop Time: 3 hours
 
-### **Objectives**
+### Objectives
 
 - Access monitoring views/tools in Autonomous AI Database (Database Actions/Console and performance-related views).
 - Review baseline health metrics (CPU, I/O, storage, sessions, concurrency, wait events) to understand overall workload behavior.
@@ -85,7 +85,7 @@ Let's begin! If you need to create an account, please click **Get Started** in t
 
 * [Oracle Autonomous AI Database Serverless Documentation](https://docs.oracle.com/en/cloud/paas/autonomous-database/serverless/adbsb/index.html)
 
-## **Acknowledgements**
+## Acknowledgements
 
 - **Authors** - Shilpa Sharma, Principal User Assistance Developer
 - **Contributors** - Nigel Bayliss, Product Management Architect

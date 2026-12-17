@@ -1,3 +1,5 @@
+# Provision an Oracle Autonomous AI Database
+
 <!--
     {
         "name":"Provision an Oracle Autonomous AI Database",
@@ -6,8 +8,6 @@
         "lastUpdated":"Lauran K. Serhal, March 2025"
     }
 -->
-
-# Provision an Oracle Autonomous AI Database
 
 ## Introduction
 
@@ -76,7 +76,7 @@ In this lab, you will:
 
         ![Enter the required details.](./images/adb-create-screen-names.png)
 
-> **Note:** Ensure that you use the suggested database names as instructed in this step, and not those shown in the screenshots.
+    > **Note:** Ensure that you use the suggested database names as instructed in this step, and not those shown in the screenshots.
 
 </if>
 
@@ -87,7 +87,7 @@ In this lab, you will:
 
     ![Enter the required details.](./images/adb-create-screen-names.png)
 
-> **Note:** Ensure that you use the suggested database names as instructed in this step, and not those shown in the screenshots.
+    > **Note:** Ensure that you use the suggested database names as instructed in this step, and not those shown in the screenshots.
 
 </if>
 
@@ -158,7 +158,7 @@ In this lab, you will:
 
     ![Click Create Autonomous AI Database.](./images/click-create-adb.png)
 
-11.  The **Autonomous AI Database details** page is displayed. The status of your ADB instance is **PROVISIONING**.
+11. The **Autonomous AI Database details** page is displayed. The status of your ADB instance is **PROVISIONING**.
 
     <if type="freetier">
     ![Database Provisioning message.](./images/adb-create-provisioning-message-new.png " ")
