@@ -1,0 +1,98 @@
+{
+    "workshoptitle": "Diagnostic Tools to Gather Performance Data in Autonomous AI Database",
+    "help": "livelabs-help-db_us@oracle.com",
+    "include": {
+        "adb-goto-service-body.md":"/common/building-blocks/tasks/adb/goto-service-body.md",
+        "adb-provision-body.md":"/common/building-blocks/tasks/adb/provision-body.md",
+        "adb-connect-with-sql-worksheet-body.md":"/common/building-blocks/tasks/adb/connect-with-sql-worksheet-body.md"
+        },
+    "variables": ["./variables.json"],
+	"tutorials": [
+        {
+            "title": "Introduction",
+            "description": "Introduction",
+            "filename": "../../intro/intro.md"
+        },
+        {
+            "title": "Get Started - Cloud Login",
+            "description": "Log in to Oracle Cloud",
+            "filename": "../../get-started-cloud-login/get-started-cloud-login.md"
+        },
+        {
+            "title": "Provision Autonomous AI Database",
+            "description": "Provision an Autonomous AI Database instance",
+            "type": "freetier",
+            "filename": "../../provision-autonomous-ai-database/provision-autonomous-ai-database.md"
+        },
+        {
+            "title": "Create Compute Nodes",
+            "description": "Create an OCI Compute instance",
+            "type": "freetier",
+            "filename": "../../create-compute-nodes/create-compute-nodes.md"
+        },
+        {
+            "title": "Connect to Autonomous AI Database with SQL Developer",
+            "description": "Connect SQL Developer using an instance wallet",
+            "type": "freetier",
+            "filename": "../../connect-sql-developer/connect-sql-developer.md"
+        },
+        {
+            "title": "Introduction to Performance Hub",
+            "description": "Create a workload and explore Performance Hub activity and performance statistics",
+            "type": "freetier",
+            "filename": "../../generate-performance-hub-report/generate-performance-hub-report.md"
+        },
+        {
+            "title": "Analyze Database Performance with AWR and ADDM",
+            "description": "Capture AWR data before and after a test workload, then review ADDM findings and recommendations for the same interval",
+            "type": "freetier",
+            "filename": "../../awr-and-addm-performance-hub/awr-and-addm-performance-hub.md"
+        },
+        {
+            "title": "Generate SQL Monitor Reports",
+            "description": "Review a monitored SQL execution and save an active HTML report",
+            "type": "freetier",
+            "filename": "../../generate-sql-monitor-reports/generate-sql-monitor-reports.md"
+        },
+        {
+            "title": "Create a SQL Health Check Report",
+            "description": "Identify a SQL statement and create a focused SQL Health Check style report",
+            "type": "freetier",
+            "filename": "../../sql-health-check-report/sql-health-check-report.md"
+        },
+        {
+            "title": "Generate ASH Reports",
+            "description": "Analyze active sessions and generate an HTML ASH report",
+            "type": "freetier",
+            "filename": "../../generate-ash-reports/generate-ash-reports.md"
+        },
+        {
+            "title": "Monitor OCI Compute Instance Performance",
+            "description": "Review OCI compute metrics and collect evidence for a performance investigation",
+            "type": "freetier",
+            "filename": "../../compute-monitoring/compute-monitoring.md"
+        },
+        {
+            "title": "Generate a SQL Tuning Advisor Report",
+            "description": "Create a test workload, generate a SQL Tuning Advisor report, and prepare it for Oracle Support",
+            "type": "freetier",
+            "filename": "../../generate-sql-tuning-advisor-report/generate-sql-tuning-advisor-report.md"
+        },
+        {
+            "title": "Generate a SQL Test Case for Oracle Support",
+            "description": "Create, verify, and transfer a SQL Test Case Builder package for Oracle Support",
+            "type": "freetier",
+            "filename": "../../sql-test-case-builder/sql-test-case-builder.md"
+        },        {
+            "title": "OCIPing Utility Overview",
+            "description": "Understand OCIPing network latency diagnostics and supporting resources",
+            "type": "freetier",
+            "filename": "../../ociping-utility-overview/ociping-utility-overview.md"
+        },
+        {
+            "title": "Need Help?",
+            "description": "Solutions to Common Problems and Directions for Receiving Live Help",
+            "filename":"https://livelabs.oracle.com/cdn/common/labs/need-help/need-help-freetier.md"
+        }
+    ]
+}
